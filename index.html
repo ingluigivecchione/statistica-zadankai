@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Statistica zadankai</title>
+<meta name="description" content="Statistica mensile del gruppo: elenco, crocette dello zadankai, modulo PDF e riepilogo da inviare. I dati restano sul telefono.">
+<meta name="theme-color" content="#b3122e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Statistica">
+<style>
+/* VOICE: un registro di gruppo, sobrio e pratico, da compilare col telefono in mano.
+   IDEA: il modulo cartaceo STGR: righe numerate, caselle con la crocetta, la fascia grigia dell'intestazione.
+   PICTURE: l'elenco stesso, con i due interruttori grandi Zadankai e Praticante su ogni riga; poi il riepilogo come uscirà nell'immagine.
+   COLOUR and TYPE: carta bianca, inchiostro nero, grigio del modulo, un rosso lacca per le crocette. Font di sistema, per funzionare offline.
+   LAYOUT: una colonna da 760px: intestazione, elenco, riepilogo e invio, modulo completo, archivio. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f1,#121212);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#151515,#ececec);--mute:light-dark(#686868,#a3a3a3);--line:light-dark(#d9d9d6,#333);--grey:light-dark(#ececea,#262626);--acc:light-dark(#b3122e,#ff6b80);--accbg:light-dark(#fbe7ea,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:env(safe-area-inset-top) max(4vw,14px,env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) max(4vw,14px,env(safe-area-inset-left))}
+h1{font-size:clamp(26px,6vw,36px);line-height:1.08;margin:0;text-wrap:balance;font-weight:700}
+h2{font-size:20px;margin:0 0 4px;font-weight:700}
+.sub{color:var(--mute);font-size:14px;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+section{margin-top:34px}
+.loading .list,.loading .meta,.loading .add{pointer-events:none;opacity:.55}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.top{padding:26px 0 6px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between}
+.status{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--mute);display:inline-block}
+.status.ok i{background:#2e9d5b}.status.warn i{background:#d98a00}
+.meta{margin-top:16px;background:var(--grey);border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.meta label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+.meta input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card)}
+.meta .wide{grid-column:1/-1}
+</style>
+<div class="top">
+  <div><h1>Statistica zadankai</h1><p class="sub" id="subt">Il tuo gruppo</p></div>
+  <div class="status" id="status"><i></i><span>Caricamento…</span></div>
+</div>
+<div class="meta">
+  <label>Data della statistica<input type="date" id="m-data"></label>
+  <label>Gruppo<input id="m-gruppo" autocomplete="off" placeholder="Nome del gruppo"></label>
+  <label>Capitolo<input id="m-capitolo" autocomplete="off" placeholder="Capitolo"></label>
+  <label>Settore<input id="m-settore" autocomplete="off" placeholder="Settore"></label>
+  <label class="wide">Compilato da<input id="m-compilato" autocomplete="off" placeholder="Nome di chi compila"></label>
+</div>
+
+<section>
+<style>
+.lhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.counts{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.pill b{font-variant-numeric:tabular-nums}
+.list{display:flex;flex-direction:column;gap:6px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rmain{display:grid;grid-template-columns:30px minmax(0,1fr) 64px 64px;align-items:center;gap:6px;padding:6px 8px 6px 6px}
+.num{font-size:13px;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums}
+.who{all:unset;cursor:pointer;display:flex;flex-direction:column;padding:4px 2px;min-height:40px;justify-content:center}
+.who b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
+.who small{font-size:12px;color:var(--mute)}
+.tg{height:48px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-size:11px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+.tg .x{font-size:18px;line-height:1;height:18px}
+.tg.on{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.det{display:none;border-top:1px dashed var(--line);padding:12px;gap:12px;flex-direction:column}
+.row.open .det{display:flex}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;min-width:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:600;color:var(--ink)}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.det input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px}
+.drow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.del{color:var(--acc)!important;border-color:var(--acc)!important;background:transparent!important}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:20px;color:var(--mute);font-size:15px}
+</style>
+<div class="lhead">
+  <div><h2>Elenco</h2><p class="sub">In cima le persone fisse del gruppo, poi chi aggiungi di volta in volta. Tocca un nome per i dettagli.</p></div>
+  <div class="counts" id="counts"></div>
+</div>
+<style>
+.setup{background:var(--card);border:1.5px solid var(--acc);border-radius:14px;padding:16px;margin-bottom:10px}
+.setup h3{margin:0 0 4px;font-size:17px}
+.setup p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.setup textarea{width:100%;min-height:180px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;line-height:1.5;font-family:inherit;background:var(--bg);color:var(--ink);text-transform:uppercase}
+.setup .acts{margin-top:10px}
+</style>
+<div class="setup" id="setup" hidden>
+ <h3>Primo avvio: l'elenco fisso del gruppo</h3>
+ <p>Compila in alto capitolo, settore e gruppo. Qui incolla o scrivi i nomi delle persone stabili, uno per riga (cognome e nome). Resteranno sempre ai primi posti; poi su ognuno indichi G/M e uomini, donne o giovani.</p>
+ <textarea id="setup-names" placeholder="ROSSI MARIO&#10;BIANCHI ANNA&#10;…" aria-label="Nomi dell'elenco fisso"></textarea>
+ <div class="acts"><button class="btn pri" id="setup-go" type="button">Crea l'elenco fisso</button></div>
+</div>
+<div class="list" id="list"></div>
+<form class="add" id="addf"><input id="addn" placeholder="Aggiungi: cognome e nome" autocomplete="off" aria-label="Nuova persona"><button class="btn" type="submit">Aggiungi</button></form>
+</section>
+
+<section>
+<style>
+.pub{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.pub canvas{width:100%;height:auto;display:block;background:#fff;border-radius:6px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts .btn{flex:1 1 200px}
+.msg{font-size:14px;color:var(--mute);margin:10px 0 0;min-height:1.5em}
+.big{display:flex;gap:22px;margin:12px 0 14px}
+.big div{font-size:13px;color:var(--mute)}
+.big b{display:block;font-size:40px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+</style>
+<h2>Riepilogo da inviare</h2>
+<p class="sub">Questa è l'immagine pubblica: solo i totali, nessun nome.</p>
+<div class="big"><div><b id="bz">0</b>allo zadankai</div><div><b id="bp">0</b>praticanti</div></div>
+<p class="msg" id="warn" style="color:var(--acc);margin:0 0 10px;min-height:0"></p>
+<div class="pub"><canvas id="cpub" width="1786" height="825" aria-label="Riepilogo statistica mensile"></canvas></div>
+<div class="acts">
+  <button class="btn pri" id="sh-png" hidden>Condividi riepilogo</button>
+  <button class="btn" id="dl-png">Scarica riepilogo (PNG)</button>
+  <button class="btn" id="sh-pdf" hidden>Condividi modulo (PDF)</button>
+  <button class="btn" id="dl-pdf">Scarica modulo completo (PDF)</button>
+</div>
+<p class="msg" id="dlmsg"></p>
+</section>
+
+<section>
+<style>
+details.prev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 12px}
+details.prev summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.pages{display:grid;gap:12px;padding-bottom:12px}
+.pages canvas{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:4px}
+</style>
+<details class="prev" id="prev"><summary>Anteprima del modulo completo (2 pagine)</summary>
+<div class="pages"><canvas id="pg0" width="1191" height="1684"></canvas><canvas id="pg1" width="1191" height="1684"></canvas></div>
+</details>
+</section>
+
+<section>
+<style>
+.tools{display:grid;gap:10px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tool p{margin:0;font-size:14px;color:var(--mute);flex:1 1 260px}
+.tool p b{color:var(--ink);display:block;font-size:15px}
+.arch{display:flex;flex-direction:column;gap:6px;width:100%}
+.arch div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:6px}
+.file{position:absolute;width:1px;height:1px;opacity:0}
+</style>
+<h2>Mese per mese</h2>
+<p class="sub" style="margin-bottom:10px">I dati restano solo su questo dispositivo: non passano da nessun server. Ogni tanto fai una copia di sicurezza.</p>
+<div class="tools">
+  <div class="tool"><p><b>Nuovo mese</b>Archivia questo mese e riparte con gli stessi nomi: toglie le crocette di zadankai, offerta e riviste.</p><button class="btn" id="newm">Nuovo mese</button></div>
+  <div class="tool"><p><b>Archivio</b>I mesi già chiusi. Puoi riaprirne uno per correggerlo o riscaricarlo.</p><button class="btn" id="arch-b">Mostra</button><div class="arch" id="arch"></div></div>
+  <div class="tool"><p><b>Copia di sicurezza</b>Salva un file con tutti i dati (mese corrente e archivio). Serve per cambiare telefono o passare il gruppo a un altro responsabile.</p>
+    <button class="btn" id="exp">Esporta</button>
+    <label class="btn" style="display:inline-flex;align-items:center;position:relative">Importa<input type="file" class="file" id="imp" accept=".json,application/json"></label></div>
+  <div class="tool"><p><b>Cancella tutto</b>Toglie da questo dispositivo elenco, mese corrente e archivio.</p><button class="btn del" id="wipe">Cancella</button></div>
+  <div class="tool" id="inst"><p><b>Installa sul telefono</b><span id="inst-t">Android (Chrome): menu ⋮ → «Installa app» o «Aggiungi a schermata Home». iPhone (Safari): tasto Condividi → «Aggiungi alla schermata Home».</span></p><button class="btn pri" id="inst-b" hidden>Installa</button></div>
+</div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.dlg{background:var(--card);border-radius:16px;padding:18px;max-width:480px;width:100%}
+.dlg p{margin:6px 0 14px;color:var(--mute);font-size:15px}
+.dlg label{display:flex;gap:10px;align-items:center;font-size:15px;margin-bottom:12px}
+.dlg input[type=date]{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg)}
+.dlg input[type=checkbox]{width:22px;height:22px}
+.dlg .acts{justify-content:flex-end}
+</style>
+<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt"></h2><p id="dp"></p><div id="dx"></div><div class="acts"><button class="btn" id="dno">Annulla</button><button class="btn pri" id="dok">Conferma</button></div></div></div>
+</div>
+<script>
+// Disegno del Modello STGR.02.01.00 su un "painter" astratto (jsPDF o canvas). Unità: punti, pagina A4 595.28 x 841.89.
+const G = {
+  C: [28.4, 53.9, 181.4, 206.3, 239.7, 270.8, 302.0, 330.8, 356.0, 387.1, 418.2, 443.4, 576.5],
+  HT: 84.4, R0: 106.3, RH: 22.5, ROWS: 21
+};
+const PRIV = [
+  "L'Istituto Buddista Italiano Soka Gakkai ha a cuore il rispetto del diritto alla privacy di ogni suo aderente, quale diritto fondamentale di ogni persona. Il",
+  "presente quadro statistico è destinato ai Responsabili di gruppo, verrà utilizzato esclusivamente per finalità connesse allo svolgimento delle attività",
+  "istituzionali, adeguatamente conservato e non sarà oggetto di divulgazione o trasmissione."
+];
+const TRANK = { G: 0, M: 0, S: 1, N: 2 }, URANK = { U: 0, D: 1, G: 2 };
+function sortPeople(ps) {
+  return ps.slice().sort((a, b) => (TRANK[a.tipo] - TRANK[b.tipo]) || (URANK[a.udg] - URANK[b.udg]) || a.nome.localeCompare(b.nome, 'it'));
+}
+function fmtDate(iso) { const [y, m, d] = (iso || '').split('-'); return d ? `${d}/${m}/${y}` : ''; }
+function noteOf(p) {
+  const lab = p.tipo === 'S' ? 'Simpatizzante' : p.tipo === 'N' ? 'Persona nuova' : '';
+  return [lab, (p.note || '').trim()].filter(Boolean).join(' - ');
+}
+function computeSummary(ps) {
+  const z = { m: { U: 0, D: 0, G: 0, st: 0, fu: 0 }, s: { U: 0, D: 0, G: 0, st: 0, fu: 0 }, n: { U: 0, D: 0, G: 0 } };
+  const p = { m: { U: 0, D: 0, G: 0 }, s: { U: 0, D: 0, G: 0 } };
+  for (const x of ps) {
+    if (!['U', 'D', 'G'].includes(x.udg)) continue; // divisione non indicata: non si può contare
+    const c = x.tipo === 'S' ? 's' : x.tipo === 'N' ? 'n' : 'm';
+    if (x.zad) { z[c][x.udg]++; if (c !== 'n') { if (x.stud) z[c].st++; if (x.fut) z[c].fu++; } }
+    if (x.prat && c !== 'n') p[c][x.udg]++;
+  }
+  const t = o => o.U + o.D + o.G;
+  return {
+    z, p, zt: { m: t(z.m), s: t(z.s), n: t(z.n), all: t(z.m) + t(z.s) + t(z.n) },
+    pt: { m: t(p.m), s: t(p.s), all: t(p.m) + t(p.s) }
+  };
+}
+function cross(P, cx, cy) { const h = 3.6; P.line(cx - h, cy - h, cx + h, cy + h, 1); P.line(cx - h, cy + h, cx + h, cy - h, 1); }
+function fitText(P, s, x, y, size, bold, maxW, align) {
+  let sz = size; while (sz > 4.5 && P.width(s, sz, bold) > maxW) sz -= 0.25;
+  P.text(s, x, y, sz, bold, align);
+}
+function drawHeader(P, meta) {
+  P.fill(28.4, 28.4, 415.5, 22.5); P.fill(28.4, 50.9, 415.5, 22.5);
+  const runs = (parts, y) => { let x = 29.1; for (const [s, b] of parts) { P.text(s, x, y, 11, b, 'left'); x += P.width(s, 11, b); } };
+  runs([['Capitolo ', 0], [meta.capitolo || '', 1], [' - Settore ', 0], [meta.settore || '', 1]], 43.5);
+  runs([['Statistica mensile del gruppo ', 0], [meta.gruppo || '', 1]], 66);
+  P.text(fmtDate(meta.data), 564.6, 65.3, 9, 0, 'right');
+}
+function drawList(P, rows, first) {
+  const C = G.C, yEnd = G.R0 + G.ROWS * G.RH;
+  P.line(C[0], G.HT, C[12], G.HT, .6);
+  for (let i = 0; i <= G.ROWS; i++) { const y = G.R0 + i * G.RH; P.line(C[0], y, C[12], y, .6); }
+  for (const x of C) P.line(x, G.HT, x, yEnd, .6);
+  const mid = i => (C[i] + C[i + 1]) / 2;
+  P.text('Cognome e nome', 54.6, 98, 9, 0, 'left');
+  P.text('G/M', mid(2), 98, 8, 0, 'center');
+  ['U,D,G', 'Studenti', 'Futuro', 'Studio', 'Offerta', 'Riviste', 'Zadankai', 'Prat.', 'NOTE'].forEach((s, k) => P.text(s, mid(k + 3), 98, 7, 0, 'center'));
+  for (let i = 0; i < G.ROWS; i++) {
+    const top = G.R0 + i * G.RH, my = top + G.RH / 2, bl = my + 2.8, p = rows[i];
+    P.text(String(first + i), mid(0), bl, 8, 1, 'center');
+    if (!p) continue;
+    fitText(P, (p.nome || '').toUpperCase(), 56.1, bl, 8, 1, C[2] - 57.5, 'left');
+    if (p.tipo === 'G' || p.tipo === 'M') P.text(p.tipo, mid(2), bl, 8, 1, 'center');
+    P.text(p.udg || '', mid(3), bl, 8, 1, 'center');
+    if (p.stud) P.text('S', mid(4), bl, 8, 1, 'center');
+    if (p.fut) P.text('F', mid(5), bl, 8, 1, 'center');
+    if (p.studio === 'No') P.text('No', mid(6), my + 2.5, 7, 1, 'center');
+    else if (p.studio) { P.text(p.studio + '°', mid(6), my - 2, 7, 1, 'center'); P.text('Livello', mid(6), my + 5.6, 7, 1, 'center'); }
+    if (p.off) cross(P, mid(7), my);
+    if (p.riv) cross(P, mid(8), my);
+    if (p.zad) cross(P, mid(9), my);
+    if (p.prat) cross(P, mid(10), my);
+    const n = noteOf(p); if (n) fitText(P, n, C[11] + 2.2, my + 2.5, 7, 1, C[12] - C[11] - 4, 'left');
+  }
+}
+function drawSummary(P, S) {
+  const v = n => n ? String(n) : '', tv = v; // come nel modello originale: gli zeri restano vuoti
+  P.text('Riepilogo statistica mensile', 295.35, 588.6, 10, 1, 'center');
+  // Tabella Zadankai
+  const X = [53.8, 75.0, 96.4, 117.8, 150.4, 171.8, 193.2, 214.9, 236.0, 257.3, 289.9, 311.3, 332.7, 354.1, 375.5, 397.0, 429.5, 477.1];
+  const Y = [596.3, 618.4, 641.0, 663.5], w = .6;
+  P.fill(28.4, Y[2], 25.4, Y[3] - Y[2]);
+  P.line(X[0], Y[0], X[16], Y[0], w);
+  for (const x of [X[0], X[6], X[12], X[16]]) P.line(x, Y[0], x, Y[1], w);
+  P.line(X[0], Y[1], X[17], Y[1], w); P.line(28.4, Y[2], X[17], Y[2], w); P.line(28.4, Y[3], X[17], Y[3], w);
+  for (const x of X) P.line(x, Y[1], x, Y[3], w);
+  P.line(28.4, Y[2], 28.4, Y[3], w);
+  const cm = i => (X[i] + X[i + 1]) / 2;
+  P.text('Membri', 102.2, 610.3, 9, 1, 'center'); P.text('di cui', 171.75, 610.3, 9, 1, 'center');
+  P.text('Simpatizzanti', 241.75, 610.3, 9, 1, 'center'); P.text('di cui', 311.35, 610.3, 9, 1, 'center');
+  P.text('Persone nuove', 381.1, 610.3, 9, 1, 'center');
+  const sub = ['U', 'D', 'G', 'Totale', 'Stud.', 'Fut.', 'U', 'D', 'G', 'Totale', 'Stud.', 'Fut.', 'U', 'D', 'G', 'Totale'];
+  sub.forEach((s, i) => P.text(s, cm(i), 632.4, s.length < 3 ? 9 : s === 'Totale' ? 9 : 8, s === 'Totale' ? 1 : 0, 'center'));
+  P.text('Totale', cm(16), 627.6, 9, 1, 'center'); P.text('generale', cm(16), 637.3, 9, 1, 'center');
+  P.text('Zad.', 41.1, 655.5, 9, 1, 'center');
+  const z = S.z, zv = [v(z.m.U), v(z.m.D), v(z.m.G), tv(S.zt.m), v(z.m.st), v(z.m.fu), v(z.s.U), v(z.s.D), v(z.s.G), tv(S.zt.s), v(z.s.st), v(z.s.fu), v(z.n.U), v(z.n.D), v(z.n.G), tv(S.zt.n), tv(S.zt.all)];
+  zv.forEach((s, i) => s && P.text(s, cm(i), 656.2, 11, 1, 'center'));
+  // Tabella Praticanti
+  const Y2 = [674.6, 696.8, 719.3, 741.8];
+  const A = [53.8, 75.0, 96.4, 117.8, 150.4], B = [191.9, 215.3, 238.7, 261.7, 297.4, 344.9];
+  P.fill(28.4, Y2[2], 25.4, Y2[3] - Y2[2]);
+  P.line(A[0], Y2[0], A[4], Y2[0], w); P.line(A[0], Y2[0], A[0], Y2[1], w); P.line(A[4], Y2[0], A[4], Y2[1], w);
+  P.line(A[0], Y2[1], A[4], Y2[1], w); P.line(28.4, Y2[2], A[4], Y2[2], w); P.line(28.4, Y2[3], A[4], Y2[3], w);
+  for (const x of A) P.line(x, Y2[1], x, Y2[3], w);
+  P.line(28.4, Y2[2], 28.4, Y2[3], w);
+  P.line(B[0], Y2[0], B[4], Y2[0], w); P.line(B[0], Y2[0], B[0], Y2[1], w); P.line(B[4], Y2[0], B[4], Y2[1], w);
+  for (const y of [Y2[1], Y2[2], Y2[3]]) P.line(B[0], y, B[5], y, w);
+  for (const x of B) P.line(x, Y2[1], x, Y2[3], w);
+  P.text('Membri praticanti', 102.1, 688.6, 9, 1, 'center');
+  P.text('Simpatizzanti praticanti', 244.65, 688.6, 9, 1, 'center');
+  const am = i => (A[i] + A[i + 1]) / 2, bm = i => (B[i] + B[i + 1]) / 2;
+  ['U', 'D', 'G', 'Totale'].forEach((s, i) => { P.text(s, am(i), 710.8, 9, i === 3 ? 1 : 0, 'center'); P.text(s, bm(i), 710.8, 9, i === 3 ? 1 : 0, 'center'); });
+  P.text('Totale', bm(4), 705.9, 9, 1, 'center'); P.text('generale', bm(4), 715.6, 9, 1, 'center');
+  P.text('Prat.', 41.1, 734, 9, 1, 'center');
+  const p = S.p;
+  [v(p.m.U), v(p.m.D), v(p.m.G), tv(S.pt.m)].forEach((s, i) => s && P.text(s, am(i), 734.6, 11, 1, 'center'));
+  [v(p.s.U), v(p.s.D), v(p.s.G), tv(S.pt.s), tv(S.pt.all)].forEach((s, i) => s && P.text(s, bm(i), 734.6, 11, 1, 'center'));
+}
+function drawFooter(P, meta) {
+  P.fill(28.4, 752.8, 528, 27.4);
+  PRIV.forEach((s, i) => P.text(s, 292.4, 760.3 + i * 8.65, 8, 0, 'center'));
+  P.fill(28.4, 791.0, 309, 22.5);
+  P.text('Compilato da:', 30.6, 805.2, 10, 1, 'left');
+  if (meta.compilato) fitText(P, meta.compilato, 102, 805.2, 10, 0, 232, 'left');
+  P.text('Modello STGR.02.01.00', 564.6, 804.3, 6, 0, 'right');
+}
+function drawPage(P, state, page) {
+  const ps = state.people.slice(0, 42); // ordine dell'elenco: 13 fissi, poi gli aggiunti
+  drawHeader(P, state.meta);
+  drawList(P, ps.slice(page * 21, page * 21 + 21), page * 21 + 1);
+  if (page === 1) { drawSummary(P, computeSummary(ps)); drawFooter(P, state.meta); }
+}
+// Immagine pubblica: intestazione + riepilogo, senza nomi
+const PUB = { W: 595.28, H: 275, SHIFT: 490 };
+function drawPublic(P, state) {
+  drawHeader(P, state.meta);
+  P.shift(PUB.SHIFT);
+  drawSummary(P, computeSummary(state.people.slice(0, 42)));
+  P.shift(0);
+}
+function pdfPainter(doc) {
+  let dy = 0;
+  return {
+    shift(s) { dy = s; },
+    line(x1, y1, x2, y2, w) { doc.setLineWidth(w); doc.setDrawColor(0); doc.line(x1, y1 - dy, x2, y2 - dy); },
+    fill(x, y, w, h) { doc.setFillColor(240, 240, 240); doc.rect(x, y - dy, w, h, 'F'); },
+    text(s, x, y, size, bold, align) { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(0); doc.text(s, x, y - dy, { align: align || 'left' }); },
+    width(s, size, bold) { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); return doc.getTextWidth(s); }
+  };
+}
+function canvasPainter(ctx, scale) {
+  let dy = 0;
+  const font = (size, bold) => `${bold ? 'bold ' : ''}${size}px Helvetica, Arial, "Liberation Sans", sans-serif`;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  return {
+    shift(s) { dy = s; },
+    line(x1, y1, x2, y2, w) { ctx.strokeStyle = '#000'; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1 - dy); ctx.lineTo(x2, y2 - dy); ctx.stroke(); },
+    fill(x, y, w, h) { ctx.fillStyle = '#f0f0f0'; ctx.fillRect(x, y - dy, w, h); },
+    text(s, x, y, size, bold, align) { ctx.font = font(size, bold); ctx.fillStyle = '#000'; ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y - dy); },
+    width(s, size, bold) { ctx.font = font(size, bold); return ctx.measureText(s).width; }
+  };
+}
+</script>
+<script src="jspdf.umd.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = 'statistica-zadankai-v1', LSA = 'statistica-zadankai-archivio-v1';
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const monthName = iso => { const [y, m] = (iso || '').split('-').map(Number); return y && m ? new Date(y, m - 1, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }) : iso; };
+const uid = () => Math.random().toString(36).slice(2, 10);
+const STUDIO = ['', 'No', '1', '2', '3'];
+const up = s => String(s || '').toUpperCase();
+
+function normP(p) {
+  p = p || {};
+  return {
+    id: typeof p.id === 'string' && p.id ? p.id : uid(),
+    nome: up(p.nome).trim().slice(0, 60),
+    fixed: !!p.fixed,
+    tipo: ['G', 'M', 'S', 'N', ''].includes(p.tipo) ? p.tipo : '',
+    udg: ['U', 'D', 'G', ''].includes(p.udg) ? p.udg : '',
+    stud: !!p.stud, fut: !!p.fut, off: !!p.off, riv: !!p.riv, zad: !!p.zad, prat: !!p.prat,
+    studio: STUDIO.includes(String(p.studio ?? '')) ? String(p.studio ?? '') : '',
+    note: String(p.note || '').slice(0, 120)
+  };
+}
+// Le persone fisse stanno sempre in cima, nel loro ordine; poi le altre nell'ordine in cui sono state aggiunte.
+const ordered = list => list.filter(p => p.fixed).concat(list.filter(p => !p.fixed));
+function normS(s) {
+  s = s || {}; const m = s.meta || {};
+  return {
+    meta: { capitolo: up(m.capitolo), settore: up(m.settore), gruppo: up(m.gruppo), data: /^\d{4}-\d{2}-\d{2}$/.test(m.data || '') ? m.data : today(), compilato: String(m.compilato || '') },
+    people: ordered(Array.isArray(s.people) ? s.people.slice(0, 60).map(normP).filter(p => p.nome) : []).slice(0, 42)
+  };
+}
+function readLocal(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function writeLocal(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+let state = normS(readLocal(LS));
+const open = new Set();
+let canStore = writeLocal(LS + '-test', 1);
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
+
+function setStatus(cls, txt) { const s = $('status'); s.className = 'status ' + cls; s.lastElementChild.textContent = txt; }
+function save() {
+  const ok = writeLocal(LS, state);
+  setStatus(ok ? 'ok' : 'warn', ok ? 'Salvato su questo dispositivo' : 'Attenzione: il browser non permette di salvare');
+}
+
+// ---------- disegno ----------
+const imgPub = new Image(); imgPub.alt = 'Riepilogo statistica mensile'; imgPub.style.cssText = 'width:100%;height:auto;display:block;border-radius:6px;background:#fff';
+const cpub = $('cpub'); cpub.replaceWith(imgPub);
+function paintPub() {
+  const s = 3; cpub.width = Math.round(PUB.W * s); cpub.height = Math.round(PUB.H * s);
+  const ctx = cpub.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cpub.width, cpub.height);
+  drawPublic(canvasPainter(ctx, s), state);
+  imgPub.src = cpub.toDataURL('image/png');
+}
+function paintPages() {
+  if (!$('prev').open) return;
+  for (const k of [0, 1]) {
+    const c = $('pg' + k), s = c.width / 595.28, ctx = c.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    drawPage(canvasPainter(ctx, s), state, k);
+  }
+}
+let tDraw = null;
+function redraw() {
+  clearTimeout(tDraw); tDraw = setTimeout(() => { paintPub(); paintPages(); }, 120);
+  const S = computeSummary(state.people);
+  $('bz').textContent = S.zt.all; $('bp').textContent = S.pt.all;
+  const miss = state.people.filter(p => (p.zad || p.prat) && !p.udg).map(p => p.nome);
+  $('warn').textContent = miss.length ? `Non conteggiati finché non indichi la divisione (U, D o G): ${miss.join(', ')}.` : '';
+  const nf = state.people.filter(p => p.fixed).length;
+  $('counts').innerHTML = `<span class="pill"><b>${state.people.length}</b> / 42 righe</span>${nf ? `<span class="pill"><b>${nf}</b> fisse</span>` : ''}`;
+  $('addn').disabled = state.people.length >= 42;
+}
+
+// ---------- elenco ----------
+const TIPI = [['G', 'Gohonzon (G)'], ['M', 'Membro (M)'], ['S', 'Simpatizzante'], ['N', 'Persona nuova']];
+const DIV = [['U', 'Uomini'], ['D', 'Donne'], ['G', 'Giovani']];
+const STL = [['', '—'], ['No', 'No'], ['1', '1° liv.'], ['2', '2° liv.'], ['3', '3° liv.']];
+function desc(p) {
+  const t = { G: 'G', M: 'M', S: 'Simpatizzante', N: 'Persona nuova' }[p.tipo] || 'posizione da indicare';
+  const d = { U: 'Uomini', D: 'Donne', G: 'Giovani' }[p.udg] || 'divisione da indicare';
+  const x = [t, d]; if (p.studio === 'No') x.push('studio: no'); else if (p.studio) x.push(p.studio + '° livello');
+  if (p.stud) x.push('studente'); if (p.fut) x.push('futuro');
+  return x.join(' · ');
+}
+const seg = (k, opts, cur) => `<div class="seg">${opts.map(([v, l]) => `<button type="button" data-act="set" data-k="${k}" data-v="${v}" class="${cur === v ? 'on' : ''}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
+const flag = (k, l, on) => `<button type="button" data-act="t" data-k="${k}" class="${on ? 'on' : ''}" aria-pressed="${on}">${l}</button>`;
+function renderList() {
+  const ps = state.people;
+  $('setup').hidden = ps.length > 0;
+  if (!ps.length) { $('list').innerHTML = ''; return; }
+  $('list').innerHTML = ps.map((p, i) => `
+<div class="row ${open.has(p.id) ? 'open' : ''}" data-id="${esc(p.id)}">
+ <div class="rmain"><span class="num">${i + 1}</span>
+  <button type="button" class="who" data-act="open" aria-expanded="${open.has(p.id)}"><b>${esc(p.nome)}</b><small${!p.tipo || !p.udg ? ' style="color:var(--acc)"' : ''}>${esc(desc(p))}</small></button>
+  <button type="button" class="tg ${p.zad ? 'on' : ''}" data-act="t" data-k="zad" aria-pressed="${p.zad}"><span class="x">${p.zad ? '×' : ''}</span>Zadankai</button>
+  <button type="button" class="tg ${p.prat ? 'on' : ''}" data-act="t" data-k="prat" aria-pressed="${p.prat}"><span class="x">${p.prat ? '×' : ''}</span>Pratica</button>
+ </div>
+ <div class="det">
+  <div class="fld">Posizione${seg('tipo', TIPI, p.tipo)}</div>
+  <div class="fld">Divisione${seg('udg', DIV, p.udg)}</div>
+  <div class="fld">Esame di studio${seg('studio', STL, p.studio)}</div>
+  <div class="fld">Altro<div class="seg">${flag('stud', 'Studente (S)', p.stud)}${flag('fut', 'Futuro (F)', p.fut)}${flag('off', 'Offerta', p.off)}${flag('riv', 'Riviste', p.riv)}</div></div>
+  <label class="fld">Note${p.tipo === 'S' || p.tipo === 'N' ? ' (nel modulo compare già «' + (p.tipo === 'S' ? 'Simpatizzante' : 'Persona nuova') + '»)' : ''}<input type="text" data-in="note" value="${esc(p.note)}" maxlength="120"></label>
+  <label class="fld">Cognome e nome<input type="text" data-in="nome" value="${esc(p.nome)}" maxlength="60" autocapitalize="characters"></label>
+  <div class="fld">Nell'elenco<div class="seg">${flag('fixed', p.fixed ? 'Persona fissa del gruppo' : 'Rendi fissa (resta sempre in cima)', p.fixed)}</div></div>
+  <div class="drow"><span></span>${p.fixed ? '<span class="sub">Per eliminarla, togli prima «fissa»</span>' : '<button type="button" class="btn del" data-act="del">Elimina</button>'}</div>
+ </div>
+</div>`).join('');
+}
+function renderMeta() {
+  for (const k of ['data', 'gruppo', 'capitolo', 'settore', 'compilato']) { const el = $('m-' + k); if (document.activeElement !== el) el.value = state.meta[k]; }
+  subt();
+}
+function subt() {
+  const m = state.meta, a = [];
+  if (m.gruppo) a.push('Gruppo ' + m.gruppo); if (m.settore) a.push('Settore ' + m.settore); a.push(monthName(m.data));
+  $('subt').textContent = a.join(' · ');
+}
+function renderAll() { renderMeta(); renderList(); redraw(); }
+const find = el => { const r = el.closest('.row'); return r ? state.people.find(p => p.id === r.dataset.id) : null; };
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const p = find(b); if (!p) return;
+  const a = b.dataset.act;
+  if (a === 'open') { open.has(p.id) ? open.delete(p.id) : open.add(p.id); renderList(); return; }
+  if (a === 't' && b.dataset.k === 'fixed') {
+    // chi diventa fisso va in fondo al blocco dei fissi; chi smette va in testa agli altri
+    const rest = state.people.filter(x => x !== p); p.fixed = !p.fixed;
+    const nf = rest.filter(x => x.fixed).length; rest.splice(nf, 0, p); state.people = rest;
+  } else if (a === 't') p[b.dataset.k] = !p[b.dataset.k];
+  if (a === 'set') p[b.dataset.k] = b.dataset.v;
+  if (a === 'del') {
+    if (p.fixed) return;
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tocca di nuovo per eliminare'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'Elimina'; } }, 4000); return; }
+    state.people = state.people.filter(x => x !== p); open.delete(p.id);
+  }
+  renderList(); redraw(); save();
+});
+$('list').addEventListener('input', e => {
+  const k = e.target.dataset.in; if (!k) return;
+  const p = find(e.target); if (!p) return;
+  p[k] = k === 'nome' ? up(e.target.value).slice(0, 60) : e.target.value.slice(0, 120);
+  const r = e.target.closest('.row'); r.querySelector('.who b').textContent = p.nome; r.querySelector('.who small').textContent = desc(p);
+  redraw(); save();
+});
+$('list').addEventListener('change', e => { if (e.target.dataset.in === 'nome') { if (!find(e.target)?.nome) { state.people = state.people.filter(p => p.nome); } renderList(); redraw(); save(); } });
+for (const k of ['data', 'gruppo', 'capitolo', 'settore', 'compilato']) $('m-' + k).addEventListener('input', e => {
+  let v = e.target.value; if (k !== 'data' && k !== 'compilato') v = up(v);
+  if (k === 'data' && !v) return;
+  state.meta[k] = v; subt(); redraw(); save();
+});
+$('addf').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('addn').value.trim(); if (!n || state.people.length >= 42) return;
+  const p = normP({ nome: n }); state.people.push(p); open.add(p.id); $('addn').value = '';
+  renderList(); redraw(); save();
+});
+$('setup-go').addEventListener('click', () => {
+  const names = $('setup-names').value.split(/\r?\n|;/).map(s => up(s).replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 42);
+  if (!names.length) { $('setup-names').focus(); return; }
+  state.people = names.map(nome => normP({ nome, fixed: true })); $('setup-names').value = '';
+  if (state.people[0]) open.add(state.people[0].id);
+  renderList(); redraw(); save();
+});
+$('prev').addEventListener('toggle', paintPages);
+
+// ---------- dialogo ----------
+function ask(title, text, extra) {
+  return new Promise(res => {
+    $('dt').textContent = title; $('dp').textContent = text; $('dx').innerHTML = extra || '';
+    $('ov').classList.add('on'); $('dok').focus();
+    const done = v => { $('ov').classList.remove('on'); $('dok').onclick = $('dno').onclick = null; res(v); };
+    $('dok').onclick = () => done(true); $('dno').onclick = () => done(false);
+  });
+}
+
+// ---------- file: scarica e condividi ----------
+const fileBase = () => `${state.meta.gruppo || 'Gruppo'} ${state.meta.data.slice(0, 7)}`.replace(/[^\p{L}\d .-]/gu, '').trim();
+function download(name, blob) {
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 20000);
+  $('dlmsg').textContent = 'File pronto: ' + name;
+}
+const canShareFiles = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.png', { type: 'image/png' })] })); } catch (e) { return false; } })();
+async function share(name, blob, type) {
+  try { await navigator.share({ files: [new File([blob], name, { type })], title: name }); $('dlmsg').textContent = ''; }
+  catch (e) { if (e && e.name !== 'AbortError') download(name, blob); }
+}
+function pngBlob() { paintPub(); return new Promise(r => cpub.toBlob(r, 'image/png')); }
+function pdfBlob() {
+  const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' }), P = pdfPainter(doc);
+  drawPage(P, state, 0); doc.addPage(); drawPage(P, state, 1);
+  doc.setProperties({ title: `Statistica mensile ${state.meta.gruppo} ${fmtDate(state.meta.data)}` });
+  return doc.output('blob');
+}
+if (canShareFiles) { $('sh-png').hidden = false; $('sh-pdf').hidden = false; $('dl-png').classList.remove('pri'); }
+else $('dl-png').classList.add('pri');
+$('sh-png').addEventListener('click', async () => share(`Riepilogo ${fileBase()}.png`, await pngBlob(), 'image/png'));
+$('dl-png').addEventListener('click', async () => download(`Riepilogo ${fileBase()}.png`, await pngBlob()));
+$('sh-pdf').addEventListener('click', () => share(`Statistica ${fileBase()}.pdf`, pdfBlob(), 'application/pdf'));
+$('dl-pdf').addEventListener('click', () => download(`Statistica ${fileBase()}.pdf`, pdfBlob()));
+
+// ---------- copia di sicurezza ----------
+$('exp').addEventListener('click', () => {
+  const body = { formato: 'statistica-zadankai-v1', salvato: new Date().toISOString(), ...state, archivio: readLocal(LSA) || {} };
+  download(`Copia statistica ${fileBase()} ${today()}.json`, new Blob([JSON.stringify(body, null, 1)], { type: 'application/json' }));
+});
+$('imp').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  let s; try { s = JSON.parse(await f.text()); } catch (x) { $('dlmsg').textContent = 'Il file non è una copia valida.'; return; }
+  const n = normS(s); if (!n.people.length) { $('dlmsg').textContent = 'Nel file non ci sono nominativi.'; return; }
+  const arch = s.archivio && typeof s.archivio === 'object' ? s.archivio : null;
+  if (state.people.length && !await ask('Sostituire i dati?', `L'elenco attuale (${state.people.length} persone) viene sostituito con quello del file (${n.people.length} persone)${arch ? ', insieme all\'archivio dei mesi' : ''}.`)) return;
+  // file della prima versione senza «fissa»: si considerano fisse tutte
+  if (!n.people.some(p => p.fixed)) n.people.forEach(p => p.fixed = true);
+  state = n; if (arch) { const a = {}; for (const [k, v] of Object.entries(arch)) if (/^\d{4}-\d{2}$/.test(k)) a[k] = normS(v); writeLocal(LSA, a); }
+  open.clear(); renderAll(); save(); scrollTo({ top: 0, behavior: 'smooth' });
+});
+$('wipe').addEventListener('click', async () => {
+  if (!await ask('Cancellare tutto?', 'Elenco, mese corrente e archivio vengono tolti da questo dispositivo. Se non hai una copia di sicurezza non si possono recuperare.')) return;
+  try { localStorage.removeItem(LS); localStorage.removeItem(LSA); } catch (e) { }
+  state = normS(null); open.clear(); renderAll(); setStatus('', 'Dati cancellati');
+});
+
+// ---------- mesi e archivio ----------
+function archive(st) {
+  const id = (st.meta.data || today()).slice(0, 7);
+  const a = readLocal(LSA) || {}; a[id] = JSON.parse(JSON.stringify(st)); writeLocal(LSA, a); return id;
+}
+$('newm').addEventListener('click', async () => {
+  if (!state.people.length) return;
+  const ok = await ask('Nuovo mese', `${monthName(state.meta.data)} va in archivio. Il nuovo mese riparte con gli stessi nomi.`,
+    `<label>Data della nuova statistica <input type="date" id="nd" value="${today()}"></label><label><input type="checkbox" id="nn" checked> Le persone nuove diventano simpatizzanti</label><label><input type="checkbox" id="np"> Togli anche le crocette «Pratica»</label>`);
+  if (!ok) return;
+  const nd = $('nd').value || today(), nn = $('nn').checked, np = $('np').checked;
+  archive(state);
+  state.meta.data = nd;
+  for (const p of state.people) { p.zad = p.off = p.riv = false; if (np) p.prat = false; if (nn && p.tipo === 'N') p.tipo = 'S'; }
+  open.clear(); renderAll(); save(); scrollTo({ top: 0, behavior: 'smooth' });
+});
+$('arch-b').addEventListener('click', () => {
+  const box = $('arch'), items = readLocal(LSA) || {};
+  const ids = Object.keys(items).sort().reverse();
+  if (!ids.length) { box.innerHTML = '<div>Nessun mese archiviato per ora.</div>'; return; }
+  box.innerHTML = ids.map(id => `<div><span>${esc(monthName(id + '-01'))} · ${(items[id].people || []).length} persone</span><button class="btn" data-m="${esc(id)}">Riapri</button></div>`).join('');
+  box.onclick = async e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    if (!await ask('Riaprire ' + monthName(b.dataset.m + '-01') + '?', 'Il mese aperto adesso viene prima archiviato, così non perdi niente.')) return;
+    if (state.people.length) archive(state);
+    state = normS(items[b.dataset.m]); open.clear(); renderAll(); save(); box.innerHTML = '';
+    scrollTo({ top: 0, behavior: 'smooth' });
+  };
+});
+
+// ---------- installazione e offline ----------
+let deferred = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('inst-b').hidden = false; });
+$('inst-b').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('inst-b').hidden = true; });
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('inst').hidden = true;
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+
+renderAll();
+if (!canStore) setStatus('warn', 'Attenzione: il browser non permette di salvare');
+else setStatus('ok', state.people.length ? 'Salvato su questo dispositivo' : 'Pronto');
+}
+</script>
+</body></html>
