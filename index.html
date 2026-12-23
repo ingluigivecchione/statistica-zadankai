@@ -156,6 +156,12 @@ details.prev summary{min-height:52px;display:flex;align-items:center;font-weight
 .arch{display:flex;flex-direction:column;margin-top:10px}
 .arch div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
 .file{position:absolute;width:1px;height:1px;opacity:0}
+.how{margin:0 0 12px;padding-left:22px;font-size:14.5px;display:flex;flex-direction:column;gap:6px}
+.how li::marker{color:var(--redink);font-weight:700}
+.how b{font-weight:650}
+.winst{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;font-size:14.5px}
+.winst h3{margin:0 0 6px;font-size:15.5px}
+.winst .how{margin:0}
 .foot{text-align:center;color:var(--mute);font-size:12.5px;margin:10px 0 0}
 .gift{text-align:center;color:var(--mute);font-size:14px;line-height:1.5;margin:28px auto 0;max-width:30em;display:flex;flex-direction:column;align-items:center;gap:8px}
 .gift .lotus{width:44px;height:44px;color:var(--redink)}
@@ -182,11 +188,14 @@ details.prev summary{min-height:52px;display:flex;align-items:center;font-weight
       </div></div>
     <div class="card"><h3>Copia di sicurezza</h3><p>Un file con tutto (mese e archivio): per cambiare telefono o passare il gruppo a un altro responsabile.</p>
       <div class="grid2"><button class="btn" id="exp">Esporta</button><label class="btn" style="position:relative">Importa<input type="file" class="file" id="imp" accept=".json,application/json"></label></div></div>
-    <div class="card" id="inst"><h3>Installa sul telefono</h3><p id="inst-t">Android (Chrome): menu ⋮ → «Installa app». iPhone (Safari): tasto Condividi → «Aggiungi alla schermata Home».</p><button class="btn pri" id="inst-b" hidden>Installa</button></div>
+    <div class="card" id="inst"><h3 id="inst-h">Installa sul telefono</h3><p id="inst-p"></p>
+      <ol class="how" id="inst-how"></ol>
+      <div style="display:flex;flex-direction:column;gap:8px"><button class="btn pri" id="inst-b" hidden>Installa adesso</button><button class="btn" id="inst-share">Manda il link a un responsabile</button></div>
+      <p class="sub" style="margin:10px 0 0">Indirizzo: <b id="inst-url"></b></p></div>
     <div class="card"><h3>Ricomincia da capo</h3><p>Cancella da questo telefono elenco, mese e archivio.</p><button class="btn warn" id="wipe">Cancella tutti i dati</button></div>
   </div>
   <div class="gift"><svg class="lotus" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 7c6 7 6.5 20 0 29c-6.5-9-6-22 0-29z"/><path d="M24 36c-9-1.5-14.5-8.5-15-18c7.5 1.5 13 8 15 18z"/><path d="M24 36c9-1.5 14.5-8.5 15-18c-7.5 1.5-13 8-15 18z"/><path d="M24 36c-8 2.5-15 1-20-5c7-2 14-0.5 20 5z"/><path d="M24 36c8 2.5 15 1 20-5c-7-2-14-0.5-20 5z"/><path d="M12 41.5h24"/></svg><p class="quote">“Human beings aren’t defeated by adversity. They are defeated by themselves, by giving up and abandoning their own convictions.”<cite>— Daisaku Ikeda, <i>The New Human Revolution</i>, Vol. 13, “Shining Citadel” chapter</cite></p><p class="ded">Questo è un dono da parte dello sviluppatore per tutti i responsabili di gruppo della Soka Gakkai Internazionale.</p><p class="copy">© 2026 Luigi Vecchione · Tutti i diritti riservati</p></div>
-  <p class="foot">Statistica Zadankai · versione 2.1 · modello STGR.02.01.00</p>
+  <p class="foot">Statistica Zadankai · versione 2.2 · modello STGR.02.01.00</p>
 </section>
 </main>
 
@@ -261,6 +270,7 @@ details.prev summary{min-height:52px;display:flex;align-items:center;font-weight
       <label class="btn ghost" style="position:relative;margin-top:10px">Ho già una copia di sicurezza: importala<input type="file" class="file" id="w-imp" accept=".json,application/json"></label>
     </div>
     <div class="acts" style="grid-template-columns:1fr 2fr"><button class="btn ghost" id="w-back">Indietro</button><button class="btn pri" id="w-next">Inizia</button></div>
+    <div class="winst" id="w-inst" hidden><h3>Mettila sulla schermata Home</h3><ol class="how" id="w-how"></ol></div>
     <div id="w-gift"><div class="gift"><svg class="lotus" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 7c6 7 6.5 20 0 29c-6.5-9-6-22 0-29z"/><path d="M24 36c-9-1.5-14.5-8.5-15-18c7.5 1.5 13 8 15 18z"/><path d="M24 36c9-1.5 14.5-8.5 15-18c-7.5 1.5-13 8-15 18z"/><path d="M24 36c-8 2.5-15 1-20-5c7-2 14-0.5 20 5z"/><path d="M24 36c8 2.5 15 1 20-5c-7-2-14-0.5-20 5z"/><path d="M12 41.5h24"/></svg><p class="quote">“Human beings aren’t defeated by adversity. They are defeated by themselves, by giving up and abandoning their own convictions.”<cite>— Daisaku Ikeda, <i>The New Human Revolution</i>, Vol. 13, “Shining Citadel” chapter</cite></p><p class="ded">Questo è un dono da parte dello sviluppatore per tutti i responsabili di gruppo della Soka Gakkai Internazionale.</p><p class="copy">© 2026 Luigi Vecchione · Tutti i diritti riservati</p></div></div>
   </div>
 </div>
@@ -704,7 +714,7 @@ function welcome(n) {
   step = n; $('wel').hidden = false;
   for (const el of document.querySelectorAll('[data-step]')) el.hidden = +el.dataset.step !== n;
   document.querySelectorAll('.steps i').forEach((el, i) => el.classList.toggle('on', i < n));
-  $('w-back').hidden = n === 1; $('w-gift').hidden = n !== 1;
+  $('w-back').hidden = n === 1; $('w-gift').hidden = n !== 1; $('w-inst').hidden = n !== 1 || standalone;
   $('w-next').textContent = n === 1 ? 'Inizia' : n === 2 ? 'Avanti' : 'Crea l\'elenco';
   $('w-next').parentElement.style.gridTemplateColumns = n === 1 ? '1fr' : '1fr 2fr';
   if (n === 2) for (const k of ['gruppo', 'capitolo', 'settore', 'compilato']) $('w-' + k).value = state.meta[k];
@@ -728,10 +738,40 @@ $('w-names').addEventListener('input', () => { if (step === 3) $('w-next').textC
 $('w-imp').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f && await importFile(f)) { $('wel').hidden = true; showTab('elenco'); } });
 
 // ---------- installazione e offline ----------
+const APP_URL = location.origin + location.pathname.replace(/index\.html$/, '');
+const ua = navigator.userAgent, isIOS = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), isAndroid = /android/i.test(ua);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function howSteps() {
+  if (isIOS) return ['Apri il link con <b>Safari</b> (su iPhone l\'installazione funziona solo da Safari).', 'Tocca il tasto <b>Condividi</b>, il quadrato con la freccia in su, in basso al centro.', 'Scorri e scegli <b>«Aggiungi alla schermata Home»</b>, poi <b>Aggiungi</b>.'];
+  if (isAndroid) return ['Apri il link con <b>Chrome</b>.', 'Tocca il menu <b>⋮</b> in alto a destra.', 'Scegli <b>«Installa app»</b> (o «Aggiungi a schermata Home») e conferma.'];
+  return ['Su <b>iPhone</b>: apri il link con Safari → tasto Condividi → «Aggiungi alla schermata Home».', 'Su <b>Android</b>: apri il link con Chrome → menu ⋮ → «Installa app».', 'Sul <b>computer</b> (Chrome o Edge): icona di installazione a destra nella barra dell\'indirizzo.'];
+}
+const ALL = ['Su <b>iPhone</b>: apri il link con Safari → tasto Condividi → «Aggiungi alla schermata Home».', 'Su <b>Android</b>: apri il link con Chrome → menu ⋮ → «Installa app».'];
+function renderInstall() {
+  $('inst-url').textContent = APP_URL.replace(/^https?:\/\//, '');
+  if (standalone) {
+    $('inst-h').textContent = 'App installata';
+    $('inst-p').textContent = 'Per regalarla a un altro responsabile mandagli il link: lo apre dal telefono e la installa così.';
+    $('inst-how').innerHTML = ALL.map(x => `<li>${x}</li>`).join('');
+  } else {
+    $('inst-h').textContent = 'Installa sul telefono';
+    $('inst-p').textContent = 'Così la trovi tra le app, con la sua icona, e funziona anche senza connessione.';
+    $('inst-how').innerHTML = howSteps().map(x => `<li>${x}</li>`).join('');
+    $('w-how').innerHTML = howSteps().map(x => `<li>${x}</li>`).join('');
+    $('w-inst').hidden = false;
+  }
+}
+renderInstall();
 let deferred = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('inst-b').hidden = false; });
+addEventListener('appinstalled', () => { $('inst-b').hidden = true; toast('App installata'); });
 $('inst-b').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('inst-b').hidden = true; });
-if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('inst').hidden = true;
+const invite = `Ti regalo un'app per la statistica mensile dello Zadankai: segni i presenti e ti prepara il modulo in PDF e il riepilogo per WhatsApp. I dati restano sul tuo telefono.\n\nApri il link e installala:\n• iPhone: con Safari → Condividi → «Aggiungi alla schermata Home»\n• Android: con Chrome → menu ⋮ → «Installa app»\n\n${APP_URL}`;
+$('inst-share').addEventListener('click', async () => {
+  if (navigator.share) { try { await navigator.share({ title: 'Statistica Zadankai', text: invite }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(invite); toast('Messaggio con il link copiato: incollalo su WhatsApp'); }
+  catch (e) { toast('Indirizzo: ' + APP_URL); }
+});
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 
 renderAll();
