@@ -11,178 +11,248 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Statistica">
 <style>
-/* VOICE: un registro di gruppo, sobrio e pratico, da compilare col telefono in mano.
-   IDEA: il modulo cartaceo STGR: righe numerate, caselle con la crocetta, la fascia grigia dell'intestazione.
-   PICTURE: l'elenco stesso, con i due interruttori grandi Zadankai e Praticante su ogni riga; poi il riepilogo come uscirà nell'immagine.
-   COLOUR and TYPE: carta bianca, inchiostro nero, grigio del modulo, un rosso lacca per le crocette. Font di sistema, per funzionare offline.
-   LAYOUT: una colonna da 760px: intestazione, elenco, riepilogo e invio, modulo completo, archivio. */
-:root{color-scheme:light dark;--bg:light-dark(#f3f3f1,#121212);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#151515,#ececec);--mute:light-dark(#686868,#a3a3a3);--line:light-dark(#d9d9d6,#333);--grey:light-dark(#ececea,#262626);--acc:light-dark(#b3122e,#ff6b80);--accbg:light-dark(#fbe7ea,#3a1a20)}
+/* VOICE: un registro di gruppo, caldo e ordinato, da usare col telefono in mano subito dopo lo zadankai.
+   IDEA: il modulo cartaceo: la fascia dell'intestazione diventa la testata rossa col nome del gruppo, le crocette restano crocette.
+   PICTURE: l'elenco con i due interruttori grandi su ogni riga; nel riepilogo l'immagine che partirà, già pronta.
+   COLOUR and TYPE: rosso lacca come testata e accento, carta calda, inchiostro quasi nero. Font di sistema (funziona offline).
+   LAYOUT: testata, tre viste (Elenco, Riepilogo, Mese) con barra in basso come un'app; benvenuto in tre passi al primo avvio. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#111);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#1a1a1a,#ededed);--mute:light-dark(#6b6762,#a29f9b);--line:light-dark(#e4e0da,#2e2e2e);--soft:light-dark(#efece7,#232323);--red:#b3122e;--redink:light-dark(#b3122e,#ff7d8f);--redbg:light-dark(#fbe8eb,#3a171d);--ok:#2e9d5b;--tab:light-dark(#fff,#181818)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-.wrap{max-width:760px;margin:0 auto;padding:env(safe-area-inset-top) max(4vw,14px,env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) max(4vw,14px,env(safe-area-inset-left))}
-h1{font-size:clamp(26px,6vw,36px);line-height:1.08;margin:0;text-wrap:balance;font-weight:700}
-h2{font-size:20px;margin:0 0 4px;font-weight:700}
-.sub{color:var(--mute);font-size:14px;margin:0}
-button,input,select{font:inherit;color:inherit}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
-.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn:disabled{opacity:.45;cursor:default}
-section{margin-top:34px}
-.loading .list,.loading .meta,.loading .add{pointer-events:none;opacity:.55}
+:focus-visible{outline:2px solid var(--redink);outline-offset:2px}
+[hidden]{display:none!important}
+html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom));scroll-padding-top:12px}
+.btn{min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.ghost{background:transparent}
+.btn.warn{color:var(--redink);border-color:var(--redink);background:transparent}
+.btn svg{width:20px;height:20px}
+input[type=text],input[type=date],input:not([type]),textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:16px}
+textarea{padding:12px 14px;min-height:200px;line-height:1.6;text-transform:uppercase}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<style>
-.top{padding:26px 0 6px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between}
-.status{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
-.status i{width:8px;height:8px;border-radius:50%;background:var(--mute);display:inline-block}
-.status.ok i{background:#2e9d5b}.status.warn i{background:#d98a00}
-.meta{margin-top:16px;background:var(--grey);border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.meta label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
-.meta input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card)}
-.meta .wide{grid-column:1/-1}
-</style>
-<div class="top">
-  <div><h1>Statistica zadankai</h1><p class="sub" id="subt">Il tuo gruppo</p></div>
-  <div class="status" id="status"><i></i><span>Caricamento…</span></div>
-</div>
-<div class="meta">
-  <label>Data della statistica<input type="date" id="m-data"></label>
-  <label>Gruppo<input id="m-gruppo" autocomplete="off" placeholder="Nome del gruppo"></label>
-  <label>Capitolo<input id="m-capitolo" autocomplete="off" placeholder="Capitolo"></label>
-  <label>Settore<input id="m-settore" autocomplete="off" placeholder="Settore"></label>
-  <label class="wide">Compilato da<input id="m-compilato" autocomplete="off" placeholder="Nome di chi compila"></label>
-</div>
 
-<section>
 <style>
-.lhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-.counts{display:flex;gap:8px;flex-wrap:wrap}
-.pill{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
-.pill b{font-variant-numeric:tabular-nums}
-.list{display:flex;flex-direction:column;gap:6px}
-.row{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.rmain{display:grid;grid-template-columns:30px minmax(0,1fr) 64px 64px;align-items:center;gap:6px;padding:6px 8px 6px 6px}
+.top{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 0 22px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;right:-40px;top:-30px;width:220px;height:220px;border-radius:50%;border:28px solid rgb(255 255 255/.07)}
+.top .wrap{position:relative;z-index:1}
+.kick{font-size:13px;opacity:.85;font-weight:500;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.saved{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:rgb(255 255 255/.14);padding:3px 10px;border-radius:999px}
+.saved i{width:7px;height:7px;border-radius:50%;background:#7ee0a4;display:inline-block}
+.saved.warn i{background:#ffd166}
+.gname{font-size:clamp(30px,8vw,44px);line-height:1.05;font-weight:800;margin:6px 0 4px;letter-spacing:-.01em;text-wrap:balance}
+.gsub{font-size:15px;opacity:.9}
+.month{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;background:rgb(255 255 255/.16);color:#fff;border:0;font-weight:600;font-size:14px;position:relative}
+.chip input[type=date]{position:absolute;inset:0;opacity:0;width:100%;min-height:0;border:0;padding:0}
+.chip svg{width:16px;height:16px}
+</style>
+<header class="top"><div class="wrap">
+  <div class="kick"><span id="kick">Statistica zadankai</span><span class="saved" id="status"><i></i><span>Pronto</span></span></div>
+  <div class="gname" id="gname">Il tuo gruppo</div>
+  <div class="gsub" id="gsub"></div>
+  <div class="month">
+    <label class="chip" aria-label="Data della statistica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dlabel"></span><input type="date" id="m-data"></label>
+    <span class="chip" id="cz"><b id="bz0">0</b>&nbsp;allo zadankai</span>
+  </div>
+</div></header>
+
+<main class="wrap" id="main">
+<style>
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.view{padding-top:20px;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h2{font-size:22px;line-height:1.2;margin:0 0 4px;font-weight:750}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.hint{display:flex;gap:10px;align-items:flex-start;background:var(--redbg);color:var(--redink);border-radius:14px;padding:12px 14px;font-size:14px;margin:12px 0 0}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.sep{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:10px 4px 0}
+.row{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:box-shadow .15s}
+.row.open{box-shadow:0 6px 24px rgb(0 0 0/.08)}
+.rmain{display:grid;grid-template-columns:28px minmax(0,1fr) 62px 62px;align-items:center;gap:6px;padding:6px 8px 6px 4px}
 .num{font-size:13px;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums}
-.who{all:unset;cursor:pointer;display:flex;flex-direction:column;padding:4px 2px;min-height:40px;justify-content:center}
-.who b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
-.who small{font-size:12px;color:var(--mute)}
-.tg{height:48px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-size:11px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
-.tg .x{font-size:18px;line-height:1;height:18px}
-.tg.on{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
-.det{display:none;border-top:1px dashed var(--line);padding:12px;gap:12px;flex-direction:column}
+.who{all:unset;cursor:pointer;display:flex;flex-direction:column;padding:6px 2px;min-height:44px;justify-content:center}
+.who b{font-size:15px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who small{font-size:12.5px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.who small .todo{color:var(--redink);font-weight:600}
+.tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--soft);color:var(--ink)}
+.tg{height:52px;border-radius:14px;border:1.5px solid var(--line);background:transparent;font-size:11px;font-weight:650;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;transition:background .12s,border-color .12s,transform .08s}
+.tg:active{transform:scale(.96)}
+.tg svg{width:18px;height:18px;opacity:.35}
+.tg.on{border-color:var(--red);background:var(--red);color:#fff}
+.tg.on svg{opacity:1}
+.det{display:none;border-top:1px solid var(--line);padding:14px;gap:14px;flex-direction:column;background:light-dark(#fcfbf9,#191919)}
 .row.open .det{display:flex}
-.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--mute);font-weight:500}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{min-height:40px;min-width:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:600;color:var(--ink)}
+.seg button{min-height:42px;min-width:44px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;color:var(--ink)}
 .seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.det input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px}
-.drow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.del{color:var(--acc)!important;border-color:var(--acc)!important;background:transparent!important}
-.add{display:flex;gap:8px;margin-top:10px}
-.add input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
-.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:20px;color:var(--mute);font-size:15px}
+.drow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input{flex:1}
+.empty{text-align:center;color:var(--mute);padding:28px 10px}
 </style>
-<div class="lhead">
-  <div><h2>Elenco</h2><p class="sub">In cima le persone fisse del gruppo, poi chi aggiungi di volta in volta. Tocca un nome per i dettagli.</p></div>
-  <div class="counts" id="counts"></div>
-</div>
-<style>
-.setup{background:var(--card);border:1.5px solid var(--acc);border-radius:14px;padding:16px;margin-bottom:10px}
-.setup h3{margin:0 0 4px;font-size:17px}
-.setup p{margin:0 0 10px;color:var(--mute);font-size:15px}
-.setup textarea{width:100%;min-height:180px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;line-height:1.5;font-family:inherit;background:var(--bg);color:var(--ink);text-transform:uppercase}
-.setup .acts{margin-top:10px}
-</style>
-<div class="setup" id="setup" hidden>
- <h3>Primo avvio: l'elenco fisso del gruppo</h3>
- <p>Compila in alto capitolo, settore e gruppo. Qui incolla o scrivi i nomi delle persone stabili, uno per riga (cognome e nome). Resteranno sempre ai primi posti; poi su ognuno indichi G/M e uomini, donne o giovani.</p>
- <textarea id="setup-names" placeholder="ROSSI MARIO&#10;BIANCHI ANNA&#10;…" aria-label="Nomi dell'elenco fisso"></textarea>
- <div class="acts"><button class="btn pri" id="setup-go" type="button">Crea l'elenco fisso</button></div>
-</div>
-<div class="list" id="list"></div>
-<form class="add" id="addf"><input id="addn" placeholder="Aggiungi: cognome e nome" autocomplete="off" aria-label="Nuova persona"><button class="btn" type="submit">Aggiungi</button></form>
+<section class="view" data-view="elenco">
+  <h2>Elenco</h2>
+  <p class="sub">Tocca le crocette per chi c'era e per chi pratica. Tocca un nome per i dettagli.</p>
+  <div class="hint" id="todo" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span id="todo-t"></span></div>
+  <div class="list" id="list"></div>
+  <form class="add" id="addf"><input id="addn" placeholder="Aggiungi una persona" autocomplete="off" aria-label="Cognome e nome"><button class="btn" type="submit" aria-label="Aggiungi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button></form>
+  <p class="sub" style="margin-top:8px" id="cap"></p>
 </section>
 
-<section>
 <style>
-.pub{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-.pub canvas{width:100%;height:auto;display:block;background:#fff;border-radius:6px}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.acts .btn{flex:1 1 200px}
-.msg{font-size:14px;color:var(--mute);margin:10px 0 0;min-height:1.5em}
-.big{display:flex;gap:22px;margin:12px 0 14px}
-.big div{font-size:13px;color:var(--mute)}
-.big b{display:block;font-size:40px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat.main{grid-column:1/-1;background:var(--red);color:#fff;border-color:var(--red);display:flex;justify-content:space-between;align-items:flex-end}
+.stat b{display:block;font-size:34px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.stat.main b{font-size:clamp(48px,14vw,64px)}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.main span{color:#fff;opacity:.9;font-size:15px}
+.stat small{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.pub{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-top:18px}
+.pub img{width:100%;height:auto;display:block;border-radius:8px;background:#fff}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.acts .btn{width:100%}
+.acts .wide{grid-column:1/-1}
+details.prev{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:2px 14px;margin-top:14px}
+details.prev summary{min-height:52px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.pages{display:grid;gap:12px;padding-bottom:14px}
+.pages canvas{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
 </style>
-<h2>Riepilogo da inviare</h2>
-<p class="sub">Questa è l'immagine pubblica: solo i totali, nessun nome.</p>
-<div class="big"><div><b id="bz">0</b>allo zadankai</div><div><b id="bp">0</b>praticanti</div></div>
-<p class="msg" id="warn" style="color:var(--acc);margin:0 0 10px;min-height:0"></p>
-<div class="pub"><canvas id="cpub" width="1786" height="825" aria-label="Riepilogo statistica mensile"></canvas></div>
-<div class="acts">
-  <button class="btn pri" id="sh-png" hidden>Condividi riepilogo</button>
-  <button class="btn" id="dl-png">Scarica riepilogo (PNG)</button>
-  <button class="btn" id="sh-pdf" hidden>Condividi modulo (PDF)</button>
-  <button class="btn" id="dl-pdf">Scarica modulo completo (PDF)</button>
-</div>
-<p class="msg" id="dlmsg"></p>
+<section class="view" data-view="riepilogo" hidden>
+  <h2>Riepilogo</h2>
+  <p class="sub">Si calcola da solo. L'immagine contiene solo i totali, nessun nome.</p>
+  <div class="stats" id="stats"></div>
+  <div class="pub"><canvas id="cpub" width="1786" height="825"></canvas></div>
+  <div class="acts">
+    <button class="btn pri wide" id="sh-png" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Invia il riepilogo</button>
+    <button class="btn" id="dl-png">Scarica immagine</button>
+    <button class="btn" id="dl-pdf">Scarica PDF</button>
+    <button class="btn wide" id="sh-pdf" hidden>Invia il modulo completo (PDF)</button>
+  </div>
+  <details class="prev" id="prev"><summary>Anteprima del modulo completo</summary>
+    <div class="pages"><canvas id="pg0" width="1191" height="1684"></canvas><canvas id="pg1" width="1191" height="1684"></canvas></div>
+  </details>
 </section>
 
-<section>
 <style>
-details.prev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 12px}
-details.prev summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
-.pages{display:grid;gap:12px;padding-bottom:12px}
-.pages canvas{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:4px}
-</style>
-<details class="prev" id="prev"><summary>Anteprima del modulo completo (2 pagine)</summary>
-<div class="pages"><canvas id="pg0" width="1191" height="1684"></canvas><canvas id="pg1" width="1191" height="1684"></canvas></div>
-</details>
-</section>
-
-<section>
-<style>
-.tools{display:grid;gap:10px}
-.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.tool p{margin:0;font-size:14px;color:var(--mute);flex:1 1 260px}
-.tool p b{color:var(--ink);display:block;font-size:15px}
-.arch{display:flex;flex-direction:column;gap:6px;width:100%}
-.arch div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:6px}
+.cards{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h3{margin:0 0 2px;font-size:16px}
+.card p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid2 .full{grid-column:1/-1}
+.arch{display:flex;flex-direction:column;margin-top:10px}
+.arch div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
 .file{position:absolute;width:1px;height:1px;opacity:0}
+.foot{text-align:center;color:var(--mute);font-size:12.5px;margin:22px 0 0}
 </style>
-<h2>Mese per mese</h2>
-<p class="sub" style="margin-bottom:10px">I dati restano solo su questo dispositivo: non passano da nessun server. Ogni tanto fai una copia di sicurezza.</p>
-<div class="tools">
-  <div class="tool"><p><b>Nuovo mese</b>Archivia questo mese e riparte con gli stessi nomi: toglie le crocette di zadankai, offerta e riviste.</p><button class="btn" id="newm">Nuovo mese</button></div>
-  <div class="tool"><p><b>Archivio</b>I mesi già chiusi. Puoi riaprirne uno per correggerlo o riscaricarlo.</p><button class="btn" id="arch-b">Mostra</button><div class="arch" id="arch"></div></div>
-  <div class="tool"><p><b>Copia di sicurezza</b>Salva un file con tutti i dati (mese corrente e archivio). Serve per cambiare telefono o passare il gruppo a un altro responsabile.</p>
-    <button class="btn" id="exp">Esporta</button>
-    <label class="btn" style="display:inline-flex;align-items:center;position:relative">Importa<input type="file" class="file" id="imp" accept=".json,application/json"></label></div>
-  <div class="tool"><p><b>Cancella tutto</b>Toglie da questo dispositivo elenco, mese corrente e archivio.</p><button class="btn del" id="wipe">Cancella</button></div>
-  <div class="tool" id="inst"><p><b>Installa sul telefono</b><span id="inst-t">Android (Chrome): menu ⋮ → «Installa app» o «Aggiungi a schermata Home». iPhone (Safari): tasto Condividi → «Aggiungi alla schermata Home».</span></p><button class="btn pri" id="inst-b" hidden>Installa</button></div>
-</div>
+<section class="view" data-view="mese" hidden>
+  <h2>Mese e impostazioni</h2>
+  <p class="sub">I dati restano solo su questo telefono: nessun server, nessun account.</p>
+  <div class="cards">
+    <div class="card"><h3>Chiudi il mese</h3><p>Archivia questo mese e riparte con gli stessi nomi, senza le crocette di zadankai, offerta e riviste.</p><button class="btn pri" id="newm">Nuovo mese</button></div>
+    <div class="card"><h3>Archivio</h3><p>I mesi chiusi: puoi riaprirne uno per correggerlo o riscaricarlo.</p><button class="btn" id="arch-b">Mostra i mesi</button><div class="arch" id="arch"></div></div>
+    <div class="card"><h3>Intestazione del modulo</h3>
+      <div class="grid2">
+        <label class="f full">Gruppo<input id="m-gruppo" autocomplete="off"></label>
+        <label class="f">Capitolo<input id="m-capitolo" autocomplete="off"></label>
+        <label class="f">Settore<input id="m-settore" autocomplete="off"></label>
+        <label class="f full">Compilato da<input id="m-compilato" autocomplete="off" placeholder="Nome di chi compila"></label>
+      </div></div>
+    <div class="card"><h3>Copia di sicurezza</h3><p>Un file con tutto (mese e archivio): per cambiare telefono o passare il gruppo a un altro responsabile.</p>
+      <div class="grid2"><button class="btn" id="exp">Esporta</button><label class="btn" style="position:relative">Importa<input type="file" class="file" id="imp" accept=".json,application/json"></label></div></div>
+    <div class="card" id="inst"><h3>Installa sul telefono</h3><p id="inst-t">Android (Chrome): menu ⋮ → «Installa app». iPhone (Safari): tasto Condividi → «Aggiungi alla schermata Home».</p><button class="btn pri" id="inst-b" hidden>Installa</button></div>
+    <div class="card"><h3>Ricomincia da capo</h3><p>Cancella da questo telefono elenco, mese e archivio.</p><button class="btn warn" id="wipe">Cancella tutti i dati</button></div>
+  </div>
+  <p class="foot">Statistica zadankai · versione 2 · modello STGR.02.01.00</p>
 </section>
+</main>
 
 <style>
-.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center;padding:16px;z-index:9}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--tab);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
+.tabs div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;max-width:520px}
+.tabs button{border:0;background:transparent;min-height:56px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute)}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{color:var(--redink);background:var(--redbg)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<nav class="tabs" aria-label="Sezioni"><div>
+  <button data-tab="elenco" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5l1 1 2-2M4 11l1 1 2-2M4 17l1 1 2-2"/></svg>Elenco</button>
+  <button data-tab="riepilogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>Riepilogo</button>
+  <button data-tab="mese"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Mese</button>
+</div></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center;padding:16px;z-index:30}
 .ov.on{display:flex}
-.dlg{background:var(--card);border-radius:16px;padding:18px;max-width:480px;width:100%}
+.dlg{background:var(--card);border-radius:20px;padding:20px;max-width:480px;width:100%;margin-bottom:env(safe-area-inset-bottom)}
+.dlg h2{font-size:19px}
 .dlg p{margin:6px 0 14px;color:var(--mute);font-size:15px}
 .dlg label{display:flex;gap:10px;align-items:center;font-size:15px;margin-bottom:12px}
-.dlg input[type=date]{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg)}
-.dlg input[type=checkbox]{width:22px;height:22px}
-.dlg .acts{justify-content:flex-end}
+.dlg input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+.dlg .acts{margin-top:4px}
+.wel{position:fixed;inset:0;background:var(--bg);z-index:40;overflow:auto;display:flex;flex-direction:column}
+.wel .hero{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top) + 36px) 24px 30px;position:relative;overflow:hidden}
+.wel .hero::after{content:"";position:absolute;right:-60px;bottom:-80px;width:260px;height:260px;border-radius:50%;border:34px solid rgb(255 255 255/.08)}
+.wel .hero img{width:72px;height:72px;border-radius:18px;box-shadow:0 8px 24px rgb(0 0 0/.2)}
+.wel h1{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:16px 0 6px;font-weight:800}
+.wel .hero p{margin:0;opacity:.92;font-size:16px;max-width:30em}
+.wel .body{padding:22px 24px calc(28px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column;gap:14px}
+.steps{display:flex;gap:6px}
+.steps i{height:4px;flex:1;border-radius:2px;background:var(--line)}
+.steps i.on{background:var(--red)}
+.feat{display:flex;gap:12px;align-items:flex-start}
+.feat span{flex:none;width:34px;height:34px;border-radius:10px;background:var(--redbg);color:var(--redink);display:grid;place-items:center;font-weight:800}
+.feat p{margin:0}
+.feat small{display:block;color:var(--mute);font-size:14px}
+.wel .acts{margin-top:auto;padding-top:8px}
 </style>
-<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt"></h2><p id="dp"></p><div id="dx"></div><div class="acts"><button class="btn" id="dno">Annulla</button><button class="btn pri" id="dok">Conferma</button></div></div></div>
+<div class="wel" id="wel" hidden>
+  <div class="hero"><img src="icons/icon-192.png" alt=""><h1 id="w-title">Statistica zadankai</h1><p id="w-lead">Il modulo mensile del gruppo, compilato dal telefono in un minuto.</p></div>
+  <div class="body">
+    <div class="steps"><i class="on"></i><i></i><i></i></div>
+    <div data-step="1">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="feat"><span>×</span><p>Segni chi c'era<small>Una crocetta per lo zadankai, una per chi pratica.</small></p></div>
+        <div class="feat"><span>∑</span><p>Il riepilogo si fa da solo<small>Un'immagine con i soli totali, pronta da mandare su WhatsApp.</small></p></div>
+        <div class="feat"><span>A4</span><p>Il modulo completo in PDF<small>Identico al modello STGR, con l'elenco e le crocette.</small></p></div>
+        <div class="feat"><span>✓</span><p>I dati restano sul telefono<small>Nessun account e nessun server. Funziona anche offline.</small></p></div>
+      </div>
+    </div>
+    <div data-step="2" hidden>
+      <h2>Il tuo gruppo</h2><p class="sub" style="margin-bottom:12px">Compare nell'intestazione del modulo.</p>
+      <div class="grid2">
+        <label class="f full">Gruppo<input id="w-gruppo" autocomplete="off" placeholder="Nome del gruppo"></label>
+        <label class="f">Capitolo<input id="w-capitolo" autocomplete="off"></label>
+        <label class="f">Settore<input id="w-settore" autocomplete="off"></label>
+        <label class="f full">Compilato da<input id="w-compilato" autocomplete="off" placeholder="Il tuo nome (facoltativo)"></label>
+      </div>
+    </div>
+    <div data-step="3" hidden>
+      <h2>L'elenco fisso</h2><p class="sub" style="margin-bottom:12px">Le persone stabili del gruppo, una per riga (cognome e nome). Resteranno sempre ai primi posti; chi si aggiunge andrà in coda.</p>
+      <textarea id="w-names" placeholder="ROSSI MARIO&#10;BIANCHI ANNA&#10;…" aria-label="Nomi dell'elenco fisso"></textarea>
+      <p class="sub" style="margin-top:8px">Puoi incollarli da una chat. Poi su ognuno indichi G/M e uomini, donne o giovani.</p>
+      <label class="btn ghost" style="position:relative;margin-top:10px">Ho già una copia di sicurezza: importala<input type="file" class="file" id="w-imp" accept=".json,application/json"></label>
+    </div>
+    <div class="acts" style="grid-template-columns:1fr 2fr"><button class="btn ghost" id="w-back">Indietro</button><button class="btn pri" id="w-next">Inizia</button></div>
+  </div>
 </div>
+
+<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt"></h2><p id="dp"></p><div id="dx"></div><div class="acts"><button class="btn" id="dno">Annulla</button><button class="btn pri" id="dok">Conferma</button></div></div></div>
 <script>
 // Disegno del Modello STGR.02.01.00 su un "painter" astratto (jsPDF o canvas). Unità: punti, pagina A4 595.28 x 841.89.
 const G = {
@@ -350,12 +420,15 @@ function canvasPainter(ctx, scale) {
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const LS = 'statistica-zadankai-v1', LSA = 'statistica-zadankai-archivio-v1';
+const LS = 'statistica-zadankai-v1', LSA = 'statistica-zadankai-archivio-v1', LST = 'statistica-zadankai-tab';
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const monthName = iso => { const [y, m] = (iso || '').split('-').map(Number); return y && m ? new Date(y, m - 1, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }) : iso; };
+const parse = iso => { const [y, m, d] = (iso || '').split('-').map(Number); return y ? new Date(y, (m || 1) - 1, d || 1) : null; };
+const monthName = iso => { const d = parse(iso); return d ? d.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }) : ''; };
+const dayName = iso => { const d = parse(iso); return d ? d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) : ''; };
 const uid = () => Math.random().toString(36).slice(2, 10);
 const STUDIO = ['', 'No', '1', '2', '3'];
 const up = s => String(s || '').toUpperCase();
+const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 function normP(p) {
   p = p || {};
@@ -370,7 +443,6 @@ function normP(p) {
     note: String(p.note || '').slice(0, 120)
   };
 }
-// Le persone fisse stanno sempre in cima, nel loro ordine; poi le altre nell'ordine in cui sono state aggiunte.
 const ordered = list => list.filter(p => p.fixed).concat(list.filter(p => !p.fixed));
 function normS(s) {
   s = s || {}; const m = s.meta || {};
@@ -383,17 +455,26 @@ function readLocal(k) { try { const v = localStorage.getItem(k); return v ? JSON
 function writeLocal(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 let state = normS(readLocal(LS));
 const open = new Set();
-let canStore = writeLocal(LS + '-test', 1);
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
 
-function setStatus(cls, txt) { const s = $('status'); s.className = 'status ' + cls; s.lastElementChild.textContent = txt; }
-function save() {
-  const ok = writeLocal(LS, state);
-  setStatus(ok ? 'ok' : 'warn', ok ? 'Salvato su questo dispositivo' : 'Attenzione: il browser non permette di salvare');
+function setStatus(ok, txt) { const s = $('status'); s.className = 'saved' + (ok ? '' : ' warn'); s.lastElementChild.textContent = txt; }
+function save() { const ok = writeLocal(LS, state); setStatus(ok, ok ? 'Salvato' : 'Non salvato'); if (!ok) toast('Il browser non permette di salvare: usa «Esporta» per non perdere i dati.'); }
+let tToast = null;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tToast); tToast = setTimeout(() => el.classList.remove('on'), 2800); }
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) { } };
+
+// ---------- schede ----------
+function showTab(t) {
+  for (const v of document.querySelectorAll('.view')) v.hidden = v.dataset.view !== t;
+  for (const b of document.querySelectorAll('.tabs button')) { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false'); }
+  try { sessionStorage.setItem(LST, t); } catch (e) { }
+  if (t === 'riepilogo') { paintPub(); paintPages(); }
+  scrollTo({ top: 0 });
 }
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
 
 // ---------- disegno ----------
-const imgPub = new Image(); imgPub.alt = 'Riepilogo statistica mensile'; imgPub.style.cssText = 'width:100%;height:auto;display:block;border-radius:6px;background:#fff';
+const imgPub = new Image(); imgPub.alt = 'Riepilogo statistica mensile: solo i totali';
 const cpub = $('cpub'); cpub.replaceWith(imgPub);
 function paintPub() {
   const s = 3; cpub.width = Math.round(PUB.W * s); cpub.height = Math.round(PUB.H * s);
@@ -409,15 +490,22 @@ function paintPages() {
     drawPage(canvasPainter(ctx, s), state, k);
   }
 }
+const split = o => [['U', 'uomo', 'uomini'], ['D', 'donna', 'donne'], ['G', 'giovane', 'giovani']].filter(([k]) => o[k]).map(([k, a, b]) => `${o[k]} ${o[k] === 1 ? a : b}`).join(' · ') || '—';
 let tDraw = null;
 function redraw() {
-  clearTimeout(tDraw); tDraw = setTimeout(() => { paintPub(); paintPages(); }, 120);
+  clearTimeout(tDraw); tDraw = setTimeout(() => { if (!document.querySelector('[data-view=riepilogo]').hidden) { paintPub(); paintPages(); } }, 120);
   const S = computeSummary(state.people);
-  $('bz').textContent = S.zt.all; $('bp').textContent = S.pt.all;
-  const miss = state.people.filter(p => (p.zad || p.prat) && !p.udg).map(p => p.nome);
-  $('warn').textContent = miss.length ? `Non conteggiati finché non indichi la divisione (U, D o G): ${miss.join(', ')}.` : '';
-  const nf = state.people.filter(p => p.fixed).length;
-  $('counts').innerHTML = `<span class="pill"><b>${state.people.length}</b> / 42 righe</span>${nf ? `<span class="pill"><b>${nf}</b> fisse</span>` : ''}`;
+  $('bz0').textContent = S.zt.all;
+  $('stats').innerHTML = `
+    <div class="stat main"><span>allo zadankai<br>di ${esc(monthName(state.meta.data))}</span><b>${S.zt.all}</b></div>
+    <div class="stat"><span>Membri</span><b>${S.zt.m}</b><small>${split(S.z.m)}</small></div>
+    <div class="stat"><span>Simpatizzanti</span><b>${S.zt.s}</b><small>${split(S.z.s)}</small></div>
+    <div class="stat"><span>Persone nuove</span><b>${S.zt.n}</b><small>${split(S.z.n)}</small></div>
+    <div class="stat"><span>Praticanti</span><b>${S.pt.all}</b><small>${S.pt.m} ${S.pt.m === 1 ? 'membro' : 'membri'} · ${S.pt.s} ${S.pt.s === 1 ? 'simpatizzante' : 'simpatizzanti'}</small></div>`;
+  const inc = state.people.filter(p => !p.tipo || !p.udg).length, miss = state.people.filter(p => (p.zad || p.prat) && !p.udg).length;
+  $('todo').hidden = !inc;
+  $('todo-t').textContent = inc ? `${inc === 1 ? '1 persona da completare' : inc + ' persone da completare'}: indica G/M e uomini, donne o giovani.${miss ? ` ${miss} con la crocetta non ${miss === 1 ? 'è contata' : 'sono contate'} nel riepilogo finché manca la divisione.` : ''}` : '';
+  $('cap').textContent = `${state.people.length} ${state.people.length === 1 ? 'persona' : 'persone'} · il modulo ne contiene al massimo 42`;
   $('addn').disabled = state.people.length >= 42;
 }
 
@@ -425,25 +513,24 @@ function redraw() {
 const TIPI = [['G', 'Gohonzon (G)'], ['M', 'Membro (M)'], ['S', 'Simpatizzante'], ['N', 'Persona nuova']];
 const DIV = [['U', 'Uomini'], ['D', 'Donne'], ['G', 'Giovani']];
 const STL = [['', '—'], ['No', 'No'], ['1', '1° liv.'], ['2', '2° liv.'], ['3', '3° liv.']];
-function desc(p) {
-  const t = { G: 'G', M: 'M', S: 'Simpatizzante', N: 'Persona nuova' }[p.tipo] || 'posizione da indicare';
-  const d = { U: 'Uomini', D: 'Donne', G: 'Giovani' }[p.udg] || 'divisione da indicare';
-  const x = [t, d]; if (p.studio === 'No') x.push('studio: no'); else if (p.studio) x.push(p.studio + '° livello');
-  if (p.stud) x.push('studente'); if (p.fut) x.push('futuro');
-  return x.join(' · ');
+function small(p) {
+  const x = [];
+  if (p.tipo === 'G' || p.tipo === 'M') x.push(`<span class="tag">${p.tipo}</span>`);
+  else if (p.tipo === 'S') x.push('<span class="tag">Simpatizzante</span>'); else if (p.tipo === 'N') x.push('<span class="tag">Persona nuova</span>');
+  const d = { U: 'Uomini', D: 'Donne', G: 'Giovani' }[p.udg]; if (d) x.push(d);
+  if (!p.tipo || !p.udg) x.push('<span class="todo">da completare</span>');
+  if (p.studio === 'No') x.push('studio no'); else if (p.studio) x.push(p.studio + '° liv.');
+  if (p.stud) x.push('S'); if (p.fut) x.push('F'); if (p.off) x.push('offerta'); if (p.riv) x.push('riviste');
+  return x.join(' ');
 }
 const seg = (k, opts, cur) => `<div class="seg">${opts.map(([v, l]) => `<button type="button" data-act="set" data-k="${k}" data-v="${v}" class="${cur === v ? 'on' : ''}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
 const flag = (k, l, on) => `<button type="button" data-act="t" data-k="${k}" class="${on ? 'on' : ''}" aria-pressed="${on}">${l}</button>`;
-function renderList() {
-  const ps = state.people;
-  $('setup').hidden = ps.length > 0;
-  if (!ps.length) { $('list').innerHTML = ''; return; }
-  $('list').innerHTML = ps.map((p, i) => `
-<div class="row ${open.has(p.id) ? 'open' : ''}" data-id="${esc(p.id)}">
+function rowHtml(p, i) {
+  return `<div class="row ${open.has(p.id) ? 'open' : ''}" data-id="${esc(p.id)}">
  <div class="rmain"><span class="num">${i + 1}</span>
-  <button type="button" class="who" data-act="open" aria-expanded="${open.has(p.id)}"><b>${esc(p.nome)}</b><small${!p.tipo || !p.udg ? ' style="color:var(--acc)"' : ''}>${esc(desc(p))}</small></button>
-  <button type="button" class="tg ${p.zad ? 'on' : ''}" data-act="t" data-k="zad" aria-pressed="${p.zad}"><span class="x">${p.zad ? '×' : ''}</span>Zadankai</button>
-  <button type="button" class="tg ${p.prat ? 'on' : ''}" data-act="t" data-k="prat" aria-pressed="${p.prat}"><span class="x">${p.prat ? '×' : ''}</span>Pratica</button>
+  <button type="button" class="who" data-act="open" aria-expanded="${open.has(p.id)}"><b>${esc(p.nome)}</b><small>${small(p)}</small></button>
+  <button type="button" class="tg ${p.zad ? 'on' : ''}" data-act="t" data-k="zad" aria-pressed="${p.zad}" aria-label="Zadankai: ${esc(p.nome)}">${X}Zadankai</button>
+  <button type="button" class="tg ${p.prat ? 'on' : ''}" data-act="t" data-k="prat" aria-pressed="${p.prat}" aria-label="Pratica: ${esc(p.nome)}">${X}Pratica</button>
  </div>
  <div class="det">
   <div class="fld">Posizione${seg('tipo', TIPI, p.tipo)}</div>
@@ -452,19 +539,30 @@ function renderList() {
   <div class="fld">Altro<div class="seg">${flag('stud', 'Studente (S)', p.stud)}${flag('fut', 'Futuro (F)', p.fut)}${flag('off', 'Offerta', p.off)}${flag('riv', 'Riviste', p.riv)}</div></div>
   <label class="fld">Note${p.tipo === 'S' || p.tipo === 'N' ? ' (nel modulo compare già «' + (p.tipo === 'S' ? 'Simpatizzante' : 'Persona nuova') + '»)' : ''}<input type="text" data-in="note" value="${esc(p.note)}" maxlength="120"></label>
   <label class="fld">Cognome e nome<input type="text" data-in="nome" value="${esc(p.nome)}" maxlength="60" autocapitalize="characters"></label>
-  <div class="fld">Nell'elenco<div class="seg">${flag('fixed', p.fixed ? 'Persona fissa del gruppo' : 'Rendi fissa (resta sempre in cima)', p.fixed)}</div></div>
-  <div class="drow"><span></span>${p.fixed ? '<span class="sub">Per eliminarla, togli prima «fissa»</span>' : '<button type="button" class="btn del" data-act="del">Elimina</button>'}</div>
+  <div class="drow"><div class="seg">${flag('fixed', p.fixed ? 'Persona fissa' : 'Rendi fissa', p.fixed)}</div>${p.fixed ? '' : '<button type="button" class="btn warn" data-act="del">Elimina</button>'}</div>
  </div>
-</div>`).join('');
+</div>`;
+}
+function renderList() {
+  const ps = state.people;
+  if (!ps.length) { $('list').innerHTML = '<div class="empty">Nessuna persona in elenco.<br>Aggiungile qui sotto, oppure importa una copia di sicurezza dalla scheda Mese.</div>'; return; }
+  const nf = ps.filter(p => p.fixed).length; let h = '';
+  ps.forEach((p, i) => {
+    if (i === 0 && nf) h += `<div class="sep">Elenco fisso · ${nf}</div>`;
+    if (i === nf && ps.length > nf) h += `<div class="sep">Aggiunti · ${ps.length - nf}</div>`;
+    h += rowHtml(p, i);
+  });
+  $('list').innerHTML = h;
 }
 function renderMeta() {
   for (const k of ['data', 'gruppo', 'capitolo', 'settore', 'compilato']) { const el = $('m-' + k); if (document.activeElement !== el) el.value = state.meta[k]; }
-  subt();
+  header();
 }
-function subt() {
-  const m = state.meta, a = [];
-  if (m.gruppo) a.push('Gruppo ' + m.gruppo); if (m.settore) a.push('Settore ' + m.settore); a.push(monthName(m.data));
-  $('subt').textContent = a.join(' · ');
+function header() {
+  const m = state.meta;
+  $('gname').textContent = m.gruppo ? 'Gruppo ' + m.gruppo.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, c => c.toUpperCase()) : 'Il tuo gruppo';
+  $('gsub').textContent = [m.capitolo && 'Capitolo ' + m.capitolo, m.settore && 'Settore ' + m.settore].filter(Boolean).join(' · ');
+  $('dlabel').textContent = (parse(m.data) || new Date()).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 function renderAll() { renderMeta(); renderList(); redraw(); }
 const find = el => { const r = el.closest('.row'); return r ? state.people.find(p => p.id === r.dataset.id) : null; };
@@ -474,15 +572,15 @@ $('list').addEventListener('click', e => {
   const a = b.dataset.act;
   if (a === 'open') { open.has(p.id) ? open.delete(p.id) : open.add(p.id); renderList(); return; }
   if (a === 't' && b.dataset.k === 'fixed') {
-    // chi diventa fisso va in fondo al blocco dei fissi; chi smette va in testa agli altri
     const rest = state.people.filter(x => x !== p); p.fixed = !p.fixed;
-    const nf = rest.filter(x => x.fixed).length; rest.splice(nf, 0, p); state.people = rest;
-  } else if (a === 't') p[b.dataset.k] = !p[b.dataset.k];
+    rest.splice(rest.filter(x => x.fixed).length, 0, p); state.people = rest;
+    toast(p.fixed ? 'Ora è nell\'elenco fisso' : 'Tolta dall\'elenco fisso');
+  } else if (a === 't') { p[b.dataset.k] = !p[b.dataset.k]; buzz(); }
   if (a === 'set') p[b.dataset.k] = b.dataset.v;
   if (a === 'del') {
     if (p.fixed) return;
-    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tocca di nuovo per eliminare'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'Elimina'; } }, 4000); return; }
-    state.people = state.people.filter(x => x !== p); open.delete(p.id);
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tocca di nuovo'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'Elimina'; } }, 4000); return; }
+    state.people = state.people.filter(x => x !== p); open.delete(p.id); toast('Eliminata');
   }
   renderList(); redraw(); save();
 });
@@ -490,27 +588,20 @@ $('list').addEventListener('input', e => {
   const k = e.target.dataset.in; if (!k) return;
   const p = find(e.target); if (!p) return;
   p[k] = k === 'nome' ? up(e.target.value).slice(0, 60) : e.target.value.slice(0, 120);
-  const r = e.target.closest('.row'); r.querySelector('.who b').textContent = p.nome; r.querySelector('.who small').textContent = desc(p);
+  e.target.closest('.row').querySelector('.who b').textContent = p.nome;
   redraw(); save();
 });
-$('list').addEventListener('change', e => { if (e.target.dataset.in === 'nome') { if (!find(e.target)?.nome) { state.people = state.people.filter(p => p.nome); } renderList(); redraw(); save(); } });
+$('list').addEventListener('change', e => { if (e.target.dataset.in) { state.people = state.people.filter(p => p.nome); renderList(); redraw(); save(); } });
 for (const k of ['data', 'gruppo', 'capitolo', 'settore', 'compilato']) $('m-' + k).addEventListener('input', e => {
   let v = e.target.value; if (k !== 'data' && k !== 'compilato') v = up(v);
   if (k === 'data' && !v) return;
-  state.meta[k] = v; subt(); redraw(); save();
+  state.meta[k] = v; header(); redraw(); save();
 });
 $('addf').addEventListener('submit', e => {
   e.preventDefault();
   const n = $('addn').value.trim(); if (!n || state.people.length >= 42) return;
   const p = normP({ nome: n }); state.people.push(p); open.add(p.id); $('addn').value = '';
-  renderList(); redraw(); save();
-});
-$('setup-go').addEventListener('click', () => {
-  const names = $('setup-names').value.split(/\r?\n|;/).map(s => up(s).replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 42);
-  if (!names.length) { $('setup-names').focus(); return; }
-  state.people = names.map(nome => normP({ nome, fixed: true })); $('setup-names').value = '';
-  if (state.people[0]) open.add(state.people[0].id);
-  renderList(); redraw(); save();
+  renderList(); redraw(); save(); toast('Aggiunta in coda: indica posizione e divisione');
 });
 $('prev').addEventListener('toggle', paintPages);
 
@@ -524,17 +615,16 @@ function ask(title, text, extra) {
   });
 }
 
-// ---------- file: scarica e condividi ----------
+// ---------- file ----------
 const fileBase = () => `${state.meta.gruppo || 'Gruppo'} ${state.meta.data.slice(0, 7)}`.replace(/[^\p{L}\d .-]/gu, '').trim();
 function download(name, blob) {
   const u = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(u), 20000);
-  $('dlmsg').textContent = 'File pronto: ' + name;
+  setTimeout(() => URL.revokeObjectURL(u), 20000); toast('Scaricato: ' + name);
 }
 const canShareFiles = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.png', { type: 'image/png' })] })); } catch (e) { return false; } })();
 async function share(name, blob, type) {
-  try { await navigator.share({ files: [new File([blob], name, { type })], title: name }); $('dlmsg').textContent = ''; }
+  try { await navigator.share({ files: [new File([blob], name, { type })], title: name }); }
   catch (e) { if (e && e.name !== 'AbortError') download(name, blob); }
 }
 function pngBlob() { paintPub(); return new Promise(r => cpub.toBlob(r, 'image/png')); }
@@ -544,8 +634,7 @@ function pdfBlob() {
   doc.setProperties({ title: `Statistica mensile ${state.meta.gruppo} ${fmtDate(state.meta.data)}` });
   return doc.output('blob');
 }
-if (canShareFiles) { $('sh-png').hidden = false; $('sh-pdf').hidden = false; $('dl-png').classList.remove('pri'); }
-else $('dl-png').classList.add('pri');
+if (canShareFiles) { $('sh-png').hidden = false; $('sh-pdf').hidden = false; } else $('dl-png').classList.add('pri');
 $('sh-png').addEventListener('click', async () => share(`Riepilogo ${fileBase()}.png`, await pngBlob(), 'image/png'));
 $('dl-png').addEventListener('click', async () => download(`Riepilogo ${fileBase()}.png`, await pngBlob()));
 $('sh-pdf').addEventListener('click', () => share(`Statistica ${fileBase()}.pdf`, pdfBlob(), 'application/pdf'));
@@ -556,52 +645,74 @@ $('exp').addEventListener('click', () => {
   const body = { formato: 'statistica-zadankai-v1', salvato: new Date().toISOString(), ...state, archivio: readLocal(LSA) || {} };
   download(`Copia statistica ${fileBase()} ${today()}.json`, new Blob([JSON.stringify(body, null, 1)], { type: 'application/json' }));
 });
-$('imp').addEventListener('change', async e => {
-  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
-  let s; try { s = JSON.parse(await f.text()); } catch (x) { $('dlmsg').textContent = 'Il file non è una copia valida.'; return; }
-  const n = normS(s); if (!n.people.length) { $('dlmsg').textContent = 'Nel file non ci sono nominativi.'; return; }
+async function importFile(f) {
+  let s; try { s = JSON.parse(await f.text()); } catch (x) { toast('Il file non è una copia valida.'); return false; }
+  const n = normS(s); if (!n.people.length) { toast('Nel file non ci sono nominativi.'); return false; }
   const arch = s.archivio && typeof s.archivio === 'object' ? s.archivio : null;
-  if (state.people.length && !await ask('Sostituire i dati?', `L'elenco attuale (${state.people.length} persone) viene sostituito con quello del file (${n.people.length} persone)${arch ? ', insieme all\'archivio dei mesi' : ''}.`)) return;
-  // file della prima versione senza «fissa»: si considerano fisse tutte
+  if (state.people.length && !await ask('Sostituire i dati?', `L'elenco attuale (${state.people.length} persone) viene sostituito con quello del file (${n.people.length} persone)${arch ? ', insieme all\'archivio dei mesi' : ''}.`)) return false;
   if (!n.people.some(p => p.fixed)) n.people.forEach(p => p.fixed = true);
   state = n; if (arch) { const a = {}; for (const [k, v] of Object.entries(arch)) if (/^\d{4}-\d{2}$/.test(k)) a[k] = normS(v); writeLocal(LSA, a); }
-  open.clear(); renderAll(); save(); scrollTo({ top: 0, behavior: 'smooth' });
-});
+  open.clear(); renderAll(); save(); toast('Copia importata'); return true;
+}
+$('imp').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f && await importFile(f)) showTab('elenco'); });
 $('wipe').addEventListener('click', async () => {
-  if (!await ask('Cancellare tutto?', 'Elenco, mese corrente e archivio vengono tolti da questo dispositivo. Se non hai una copia di sicurezza non si possono recuperare.')) return;
+  if (!await ask('Cancellare tutto?', 'Elenco, mese corrente e archivio vengono tolti da questo telefono. Senza una copia di sicurezza non si possono recuperare.')) return;
   try { localStorage.removeItem(LS); localStorage.removeItem(LSA); } catch (e) { }
-  state = normS(null); open.clear(); renderAll(); setStatus('', 'Dati cancellati');
+  state = normS(null); open.clear(); renderAll(); welcome(1);
 });
 
 // ---------- mesi e archivio ----------
-function archive(st) {
-  const id = (st.meta.data || today()).slice(0, 7);
-  const a = readLocal(LSA) || {}; a[id] = JSON.parse(JSON.stringify(st)); writeLocal(LSA, a); return id;
-}
+function archive(st) { const id = (st.meta.data || today()).slice(0, 7), a = readLocal(LSA) || {}; a[id] = JSON.parse(JSON.stringify(st)); writeLocal(LSA, a); return id; }
 $('newm').addEventListener('click', async () => {
   if (!state.people.length) return;
   const ok = await ask('Nuovo mese', `${monthName(state.meta.data)} va in archivio. Il nuovo mese riparte con gli stessi nomi.`,
-    `<label>Data della nuova statistica <input type="date" id="nd" value="${today()}"></label><label><input type="checkbox" id="nn" checked> Le persone nuove diventano simpatizzanti</label><label><input type="checkbox" id="np"> Togli anche le crocette «Pratica»</label>`);
+    `<label class="f" style="display:flex">Data della nuova statistica<input type="date" id="nd" value="${today()}"></label><label><input type="checkbox" id="nn" checked> Le persone nuove diventano simpatizzanti</label><label><input type="checkbox" id="np"> Togli anche le crocette «Pratica»</label>`);
   if (!ok) return;
   const nd = $('nd').value || today(), nn = $('nn').checked, np = $('np').checked;
-  archive(state);
-  state.meta.data = nd;
+  archive(state); state.meta.data = nd;
   for (const p of state.people) { p.zad = p.off = p.riv = false; if (np) p.prat = false; if (nn && p.tipo === 'N') p.tipo = 'S'; }
-  open.clear(); renderAll(); save(); scrollTo({ top: 0, behavior: 'smooth' });
+  open.clear(); renderAll(); save(); showTab('elenco'); toast('Nuovo mese: ' + monthName(nd));
 });
 $('arch-b').addEventListener('click', () => {
-  const box = $('arch'), items = readLocal(LSA) || {};
-  const ids = Object.keys(items).sort().reverse();
-  if (!ids.length) { box.innerHTML = '<div>Nessun mese archiviato per ora.</div>'; return; }
+  const box = $('arch'), items = readLocal(LSA) || {}, ids = Object.keys(items).sort().reverse();
+  if (!ids.length) { box.innerHTML = '<div><span class="sub">Nessun mese archiviato per ora.</span></div>'; return; }
   box.innerHTML = ids.map(id => `<div><span>${esc(monthName(id + '-01'))} · ${(items[id].people || []).length} persone</span><button class="btn" data-m="${esc(id)}">Riapri</button></div>`).join('');
   box.onclick = async e => {
     const b = e.target.closest('[data-m]'); if (!b) return;
     if (!await ask('Riaprire ' + monthName(b.dataset.m + '-01') + '?', 'Il mese aperto adesso viene prima archiviato, così non perdi niente.')) return;
     if (state.people.length) archive(state);
-    state = normS(items[b.dataset.m]); open.clear(); renderAll(); save(); box.innerHTML = '';
-    scrollTo({ top: 0, behavior: 'smooth' });
+    state = normS(items[b.dataset.m]); open.clear(); renderAll(); save(); box.innerHTML = ''; showTab('elenco');
   };
 });
+
+// ---------- benvenuto ----------
+let step = 1;
+function welcome(n) {
+  step = n; $('wel').hidden = false;
+  for (const el of document.querySelectorAll('[data-step]')) el.hidden = +el.dataset.step !== n;
+  document.querySelectorAll('.steps i').forEach((el, i) => el.classList.toggle('on', i < n));
+  $('w-back').hidden = n === 1;
+  $('w-next').textContent = n === 1 ? 'Inizia' : n === 2 ? 'Avanti' : 'Crea l\'elenco';
+  $('w-next').parentElement.style.gridTemplateColumns = n === 1 ? '1fr' : '1fr 2fr';
+  if (n === 2) for (const k of ['gruppo', 'capitolo', 'settore', 'compilato']) $('w-' + k).value = state.meta[k];
+  $('wel').scrollTop = 0;
+}
+$('w-back').addEventListener('click', () => welcome(step - 1));
+$('w-next').addEventListener('click', () => {
+  if (step === 1) return welcome(2);
+  if (step === 2) {
+    if (!$('w-gruppo').value.trim()) { $('w-gruppo').focus(); toast('Scrivi il nome del gruppo'); return; }
+    for (const k of ['gruppo', 'capitolo', 'settore']) state.meta[k] = up($('w-' + k).value.trim());
+    state.meta.compilato = $('w-compilato').value.trim(); save(); renderMeta(); return welcome(3);
+  }
+  const names = $('w-names').value.split(/\r?\n|;/).map(s => up(s).replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 42);
+  state.people = names.map(nome => normP({ nome, fixed: true }));
+  if (state.people[0]) open.add(state.people[0].id);
+  save(); renderAll(); $('wel').hidden = true; showTab('elenco');
+  toast(names.length ? 'Elenco creato: ora completa G/M e divisione' : 'Puoi aggiungere le persone quando vuoi');
+});
+$('w-names').addEventListener('input', () => { if (step === 3) $('w-next').textContent = $('w-names').value.trim() ? 'Crea l\'elenco' : 'Inizia senza elenco'; });
+$('w-imp').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f && await importFile(f)) { $('wel').hidden = true; showTab('elenco'); } });
 
 // ---------- installazione e offline ----------
 let deferred = null;
@@ -611,8 +722,10 @@ if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $(
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 
 renderAll();
-if (!canStore) setStatus('warn', 'Attenzione: il browser non permette di salvare');
-else setStatus('ok', state.people.length ? 'Salvato su questo dispositivo' : 'Pronto');
+let t0 = 'elenco'; try { t0 = sessionStorage.getItem(LST) || 'elenco'; } catch (e) { }
+showTab(['elenco', 'riepilogo', 'mese'].includes(t0) ? t0 : 'elenco');
+setStatus(true, state.people.length ? 'Salvato' : 'Pronto');
+if (!state.people.length && !state.meta.gruppo) welcome(1);
 }
 </script>
 </body></html>

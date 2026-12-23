@@ -14,4 +14,6 @@ Web app per i responsabili di gruppo: si compila la statistica mensile dello zad
 
 ## Privacy
 
-I dati restano solo sul dispositivo di chi usa l'app: nessun server, nessun account. Per cambiare telefono o passare il gruppo usa «Esporta» e «Importa».
+I dati restano solo sul dispositivo di chi usa l'app: nessun server, nessun account.
+
+Novità della versione 2: benvenuto guidato al primo avvio, tre schede (Elenco, Riepilogo, Mese), riepilogo con i numeri in evidenza. Per cambiare telefono o passare il gruppo usa «Esporta» e «Importa».
