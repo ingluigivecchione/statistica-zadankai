@@ -214,19 +214,21 @@ details.prev summary{min-height:52px;display:flex;align-items:center;font-weight
 .dlg input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 .dlg .acts{margin-top:4px}
 .wel{position:fixed;inset:0;background:var(--bg);z-index:40;overflow:auto;display:flex;flex-direction:column}
-.wel .hero{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top) + 36px) 24px 30px;position:relative;overflow:hidden}
+.wel .hero{flex:none;background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top) + 28px) 24px 26px;position:relative;overflow:hidden}
 .wel .hero::after{content:"";position:absolute;right:-60px;bottom:-80px;width:260px;height:260px;border-radius:50%;border:34px solid rgb(255 255 255/.08)}
-.wel .hero img{width:72px;height:72px;border-radius:18px;box-shadow:0 8px 24px rgb(0 0 0/.2)}
+.wel .hero img{width:64px;height:64px;border-radius:18px;box-shadow:0 8px 24px rgb(0 0 0/.2)}
 .wel h1{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:16px 0 6px;font-weight:800}
 .wel .hero p{margin:0;opacity:.92;font-size:16px;max-width:30em}
-.wel .body{padding:22px 24px calc(28px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column;gap:14px}
+.wel .body{flex:none;padding:22px 24px calc(28px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .steps{display:flex;gap:6px}
 .steps i{height:4px;flex:1;border-radius:2px;background:var(--line)}
 .steps i.on{background:var(--red)}
-.feat{display:flex;gap:12px;align-items:flex-start}
-.feat span{flex:none;width:34px;height:34px;border-radius:10px;background:var(--redbg);color:var(--redink);display:grid;place-items:center;font-weight:800}
-.feat p{margin:0}
-.feat small{display:block;color:var(--mute);font-size:14px}
+.feats{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 16px}
+.feat{display:flex;gap:14px;align-items:center;padding:14px 0}
+.feat+.feat{border-top:1px solid var(--line)}
+.feat span{flex:none;width:40px;height:40px;border-radius:12px;background:var(--redbg);color:var(--redink);display:grid;place-items:center;font-weight:800;font-size:17px}
+.feat p{margin:0;font-size:16.5px;font-weight:600;line-height:1.3}
+.feat small{display:block;color:var(--mute);font-size:14px;font-weight:400;margin-top:3px;line-height:1.4}
 .wel .acts{margin-top:auto;padding-top:8px}
 </style>
 <div class="wel" id="wel" hidden>
@@ -234,10 +236,10 @@ details.prev summary{min-height:52px;display:flex;align-items:center;font-weight
   <div class="body">
     <div class="steps"><i class="on"></i><i></i><i></i></div>
     <div data-step="1">
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <div class="feat"><span>×</span><p>Segni chi c'era<small>Una crocetta per lo zadankai, una per chi pratica.</small></p></div>
-        <div class="feat"><span>∑</span><p>Il riepilogo si fa da solo<small>Un'immagine con i soli totali, pronta da mandare su WhatsApp.</small></p></div>
-        <div class="feat"><span>A4</span><p>Il modulo completo in PDF<small>Identico al modello STGR, con l'elenco e le crocette.</small></p></div>
+      <div class="feats">
+        <div class="feat"><span>×</span><p>Segni chi era presente</p></div>
+        <div class="feat"><span>∑</span><p>Il riepilogo si fa da solo, pronto per WhatsApp</p></div>
+        <div class="feat"><span>A4</span><p>Modulo completo scaricabile in PDF</p></div>
         <div class="feat"><span>✓</span><p>I dati restano sul telefono<small>Nessun account e nessun server. Funziona anche offline.</small></p></div>
       </div>
     </div>

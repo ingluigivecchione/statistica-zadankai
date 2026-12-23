@@ -1,5 +1,5 @@
 // Tiene l'app disponibile anche senza connessione. Cambia VERSIONE a ogni aggiornamento.
-const VERSIONE = 'statistica-v2-2';
+const VERSIONE = 'statistica-v2-3';
 const FILE = ['./', 'index.html', 'jspdf.umd.min.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== VERSIONE).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
