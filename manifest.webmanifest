@@ -1,7 +1,7 @@
 {
-  "name": "Statistica zadankai",
+  "name": "Statistica Zadankai",
   "short_name": "Statistica",
-  "description": "Statistica mensile del gruppo: elenco, crocette dello zadankai, modulo PDF e riepilogo da inviare. I dati restano sul telefono.",
+  "description": "Statistica mensile del gruppo: elenco, crocette dello Zadankai, modulo PDF e riepilogo da inviare. I dati restano sul telefono.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",

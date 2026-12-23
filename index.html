@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Statistica zadankai</title>
-<meta name="description" content="Statistica mensile del gruppo: elenco, crocette dello zadankai, modulo PDF e riepilogo da inviare. I dati restano sul telefono.">
+<title>Statistica Zadankai</title>
+<meta name="description" content="Statistica mensile del gruppo: elenco, crocette dello Zadankai, modulo PDF e riepilogo da inviare. I dati restano sul telefono.">
 <meta name="theme-color" content="#b3122e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Statistica">
 <style>
-/* VOICE: un registro di gruppo, caldo e ordinato, da usare col telefono in mano subito dopo lo zadankai.
+/* VOICE: un registro di gruppo, caldo e ordinato, da usare col telefono in mano subito dopo lo Zadankai.
    IDEA: il modulo cartaceo: la fascia dell'intestazione diventa la testata rossa col nome del gruppo, le crocette restano crocette.
    PICTURE: l'elenco con i due interruttori grandi su ogni riga; nel riepilogo l'immagine che partirà, già pronta.
    COLOUR and TYPE: rosso lacca come testata e accento, carta calda, inchiostro quasi nero. Font di sistema (funziona offline).
@@ -58,12 +58,12 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .chip svg{width:16px;height:16px}
 </style>
 <header class="top"><div class="wrap">
-  <div class="kick"><span id="kick">Statistica zadankai</span><span class="saved" id="status"><i></i><span>Pronto</span></span></div>
+  <div class="kick"><span id="kick">Statistica Zadankai</span><span class="saved" id="status"><i></i><span>Pronto</span></span></div>
   <div class="gname" id="gname">Il tuo gruppo</div>
   <div class="gsub" id="gsub"></div>
   <div class="month">
     <label class="chip" aria-label="Data della statistica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dlabel"></span><input type="date" id="m-data"></label>
-    <span class="chip" id="cz"><b id="bz0">0</b>&nbsp;allo zadankai</span>
+    <span class="chip" id="cz"><b id="bz0">0</b>&nbsp;allo Zadankai</span>
   </div>
 </div></header>
 
@@ -161,15 +161,17 @@ details.prev summary{min-height:52px;display:flex;align-items:center;font-weight
 .gift .lotus{width:44px;height:44px;color:var(--redink)}
 .gift p{margin:0;text-wrap:balance}
 .gift .quote{font-style:italic;color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:15.5px}
+.gift .quote cite i{font-style:italic}
 .gift .quote cite{display:block;font-style:normal;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin-top:6px!important;font-size:13px;color:var(--mute);margin-top:2px}
 .gift .copy{font-size:12.5px;margin-top:4px}
-.gift .quote{margin-top:6px}
+.gift .quote{margin-top:2px}
+.gift .ded{margin-top:8px}
 </style>
 <section class="view" data-view="mese" hidden>
   <h2>Mese e impostazioni</h2>
   <p class="sub">I dati restano solo su questo telefono: nessun server, nessun account.</p>
   <div class="cards">
-    <div class="card"><h3>Chiudi il mese</h3><p>Archivia questo mese e riparte con gli stessi nomi, senza le crocette di zadankai, offerta e riviste.</p><button class="btn pri" id="newm">Nuovo mese</button></div>
+    <div class="card"><h3>Chiudi il mese</h3><p>Archivia questo mese e riparte con gli stessi nomi, senza le crocette di Zadankai, offerta e riviste.</p><button class="btn pri" id="newm">Nuovo mese</button></div>
     <div class="card"><h3>Archivio</h3><p>I mesi chiusi: puoi riaprirne uno per correggerlo o riscaricarlo.</p><button class="btn" id="arch-b">Mostra i mesi</button><div class="arch" id="arch"></div></div>
     <div class="card"><h3>Intestazione del modulo</h3>
       <div class="grid2">
@@ -183,8 +185,8 @@ details.prev summary{min-height:52px;display:flex;align-items:center;font-weight
     <div class="card" id="inst"><h3>Installa sul telefono</h3><p id="inst-t">Android (Chrome): menu ⋮ → «Installa app». iPhone (Safari): tasto Condividi → «Aggiungi alla schermata Home».</p><button class="btn pri" id="inst-b" hidden>Installa</button></div>
     <div class="card"><h3>Ricomincia da capo</h3><p>Cancella da questo telefono elenco, mese e archivio.</p><button class="btn warn" id="wipe">Cancella tutti i dati</button></div>
   </div>
-  <div class="gift"><svg class="lotus" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 7c6 7 6.5 20 0 29c-6.5-9-6-22 0-29z"/><path d="M24 36c-9-1.5-14.5-8.5-15-18c7.5 1.5 13 8 15 18z"/><path d="M24 36c9-1.5 14.5-8.5 15-18c-7.5 1.5-13 8-15 18z"/><path d="M24 36c-8 2.5-15 1-20-5c7-2 14-0.5 20 5z"/><path d="M24 36c8 2.5 15 1 20-5c-7-2-14-0.5-20 5z"/><path d="M12 41.5h24"/></svg><p>Questo è un dono da parte dello sviluppatore per tutti i responsabili di gruppo della Soka Gakkai Internazionale.</p><p class="quote">“Umanità e natura, società umana e universo interiore sono tutti intimamente interconnessi e il cuore degli esseri umani è sempre l’asse principale per la trasformazione di tutti e tre.”<cite>— Daisaku Ikeda, Presidente della Soka Gakkai Internazionale</cite></p><p class="copy">© 2026 Luigi Vecchione · Tutti i diritti riservati</p></div>
-  <p class="foot">Statistica zadankai · versione 2.1 · modello STGR.02.01.00</p>
+  <div class="gift"><svg class="lotus" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 7c6 7 6.5 20 0 29c-6.5-9-6-22 0-29z"/><path d="M24 36c-9-1.5-14.5-8.5-15-18c7.5 1.5 13 8 15 18z"/><path d="M24 36c9-1.5 14.5-8.5 15-18c-7.5 1.5-13 8-15 18z"/><path d="M24 36c-8 2.5-15 1-20-5c7-2 14-0.5 20 5z"/><path d="M24 36c8 2.5 15 1 20-5c-7-2-14-0.5-20 5z"/><path d="M12 41.5h24"/></svg><p class="quote">“Human beings aren’t defeated by adversity. They are defeated by themselves, by giving up and abandoning their own convictions.”<cite>— Daisaku Ikeda, <i>The New Human Revolution</i>, vol. 13, capitolo «Shining Citadel»</cite></p><p class="ded">Questo è un dono da parte dello sviluppatore per tutti i responsabili di gruppo della Soka Gakkai Internazionale.</p><p class="copy">© 2026 Luigi Vecchione · Tutti i diritti riservati</p></div>
+  <p class="foot">Statistica Zadankai · versione 2.1 · modello STGR.02.01.00</p>
 </section>
 </main>
 
@@ -232,7 +234,7 @@ details.prev summary{min-height:52px;display:flex;align-items:center;font-weight
 .wel .acts{margin-top:auto;padding-top:8px}
 </style>
 <div class="wel" id="wel" hidden>
-  <div class="hero"><img src="icons/icon-192.png" alt=""><h1 id="w-title">Statistica zadankai</h1><p id="w-lead">Il modulo mensile del gruppo, compilato dal telefono in un minuto.</p></div>
+  <div class="hero"><img src="icons/icon-192.png" alt=""><h1 id="w-title">Statistica Zadankai</h1><p id="w-lead">Il modulo mensile del gruppo, compilato dal telefono in un minuto.</p></div>
   <div class="body">
     <div class="steps"><i class="on"></i><i></i><i></i></div>
     <div data-step="1">
@@ -259,7 +261,7 @@ details.prev summary{min-height:52px;display:flex;align-items:center;font-weight
       <label class="btn ghost" style="position:relative;margin-top:10px">Ho già una copia di sicurezza: importala<input type="file" class="file" id="w-imp" accept=".json,application/json"></label>
     </div>
     <div class="acts" style="grid-template-columns:1fr 2fr"><button class="btn ghost" id="w-back">Indietro</button><button class="btn pri" id="w-next">Inizia</button></div>
-    <div id="w-gift"><div class="gift"><svg class="lotus" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 7c6 7 6.5 20 0 29c-6.5-9-6-22 0-29z"/><path d="M24 36c-9-1.5-14.5-8.5-15-18c7.5 1.5 13 8 15 18z"/><path d="M24 36c9-1.5 14.5-8.5 15-18c-7.5 1.5-13 8-15 18z"/><path d="M24 36c-8 2.5-15 1-20-5c7-2 14-0.5 20 5z"/><path d="M24 36c8 2.5 15 1 20-5c-7-2-14-0.5-20 5z"/><path d="M12 41.5h24"/></svg><p>Questo è un dono da parte dello sviluppatore per tutti i responsabili di gruppo della Soka Gakkai Internazionale.</p><p class="quote">“Umanità e natura, società umana e universo interiore sono tutti intimamente interconnessi e il cuore degli esseri umani è sempre l’asse principale per la trasformazione di tutti e tre.”<cite>— Daisaku Ikeda, Presidente della Soka Gakkai Internazionale</cite></p><p class="copy">© 2026 Luigi Vecchione · Tutti i diritti riservati</p></div></div>
+    <div id="w-gift"><div class="gift"><svg class="lotus" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 7c6 7 6.5 20 0 29c-6.5-9-6-22 0-29z"/><path d="M24 36c-9-1.5-14.5-8.5-15-18c7.5 1.5 13 8 15 18z"/><path d="M24 36c9-1.5 14.5-8.5 15-18c-7.5 1.5-13 8-15 18z"/><path d="M24 36c-8 2.5-15 1-20-5c7-2 14-0.5 20 5z"/><path d="M24 36c8 2.5 15 1 20-5c-7-2-14-0.5-20 5z"/><path d="M12 41.5h24"/></svg><p class="quote">“Human beings aren’t defeated by adversity. They are defeated by themselves, by giving up and abandoning their own convictions.”<cite>— Daisaku Ikeda, <i>The New Human Revolution</i>, vol. 13, capitolo «Shining Citadel»</cite></p><p class="ded">Questo è un dono da parte dello sviluppatore per tutti i responsabili di gruppo della Soka Gakkai Internazionale.</p><p class="copy">© 2026 Luigi Vecchione · Tutti i diritti riservati</p></div></div>
   </div>
 </div>
 
@@ -508,7 +510,7 @@ function redraw() {
   const S = computeSummary(state.people);
   $('bz0').textContent = S.zt.all;
   $('stats').innerHTML = `
-    <div class="stat main"><span>allo zadankai<br>di ${esc(monthName(state.meta.data))}</span><b>${S.zt.all}</b></div>
+    <div class="stat main"><span>allo Zadankai<br>di ${esc(monthName(state.meta.data))}</span><b>${S.zt.all}</b></div>
     <div class="stat"><span>Membri</span><b>${S.zt.m}</b><small>${split(S.z.m)}</small></div>
     <div class="stat"><span>Simpatizzanti</span><b>${S.zt.s}</b><small>${split(S.z.s)}</small></div>
     <div class="stat"><span>Persone nuove</span><b>${S.zt.n}</b><small>${split(S.z.n)}</small></div>
